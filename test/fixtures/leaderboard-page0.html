@@ -1,0 +1,2082 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+    
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+<!doctype html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:fb="http://www.facebook.com/2008/fbml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+    <!-- pox-monitor -->
+<link rel="SHORTCUT ICON" href="https://d2aao99y1mip6n.cloudfront.net/images/Pox_icon_2011.png">
+
+	
+	
+		<title>Pox Nora - Leaderboard </title>
+	
+
+
+
+
+
+<link href="/styles.css.jsp;jsessionid=X" rel="stylesheet" type="text/css" />
+
+	
+		<link href="/_themes/kthir_forest/styles.css.jsp;jsessionid=X"
+			rel="stylesheet" type="text/css" />
+	
+
+
+<link href="/_themes/global/styles.css.jsp;jsessionid=X"	rel="stylesheet" type="text/css" />
+<link href="https://d2aao99y1mip6n.cloudfront.net/_themes/global/thickbox.css"	rel="stylesheet" type="text/css" />
+<link href="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/jquery.jscrollpane.css" rel="stylesheet" type="text/css" />
+
+
+
+
+	
+		<link href="/css/rankings.css.jsp;jsessionid=X" rel="stylesheet"
+			type="text/css" />
+	
+
+
+
+
+
+
+
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/jquery-1.8.3.min.js"></script>
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/jquery-ui-min.js"></script>
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/jquery.mousewheel.js"></script>
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/jquery.jscrollpane.min.js"></script>
+ 		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/thickbox-min.js"></script>
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/easyslider.js"></script>
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/jquery.bt.min.js"></script>
+		<script>var imagePath = "https://d2aao99y1mip6n.cloudfront.net/images/tooltiparrow.gif";</script>
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/tooltips.js"></script>
+		<script type="text/javascript" src="/general.js.jsp;jsessionid=X"></script>
+
+		<script>
+
+			//rune manager functions
+
+			var currCollection;
+			var detailsLoading = false;
+			var fbSessionKey;
+			var fbUserId;
+			var fbcConnect;
+
+			function loadCollection(category,battlegroup,initial,pager){
+				currCollection = category;
+				var last24 = 0;
+				var recentParam = gup( 'recent' );
+				if(recentParam!=""){
+					last24 = "&last24=1";
+				}
+				if(initial){
+					if(last24 != 0){
+						$("#bgCollection").load('/runes/manager.do;jsessionid=X?a='+category+'&editing=1'+last24+ '&ignoreMe=' + new Date().getTime(), null, function(){toggleRMTabs(category);});
+					}else{
+						$("#bgCollection").load('/runes/manager.do;jsessionid=X?a='+category+'&editing=1'+ '&ignoreMe=' + new Date().getTime(), null, function(){toggleRMTabs(category);});
+					}
+				}
+				else if(pager){
+					$("#bgCollection").load('/runes/manager.do;jsessionid=X'+pager, null, function(){toggleRMTabs(category);});
+				}
+				else {
+					if(last24 != 0){
+						$("#bgCollection").load('/runes/manager.do;jsessionid=X?a='+category+'&s='+ battlegroup+last24+ '&ignoreMe=' + new Date().getTime(), null, function(){toggleRMTabs(category);});
+					}else{
+						$("#bgCollection").load('/runes/manager.do;jsessionid=X?a='+category+'&s='+ battlegroup+ '&ignoreMe=' + new Date().getTime(), null, function(){toggleRMTabs(category);});
+					}
+				}
+			}
+
+			function loadDetails(type,runeid){
+				if(detailsLoading == false){
+					detailsLoading = true;
+					$("#bgDetails").html("");
+					$("#TB_ajaxContent").html("");
+					$("#bgDetails").load('/runes/select.do;jsessionid=X?t=' + type + '&r=' + runeid+ '&ignoreMe=' + new Date().getTime());
+				}
+			}
+
+			function loadProductDetails(sku, costOverride)
+			{
+				detailsLoading = true;
+				$("#runeDetails").html("");
+				$("#TB_ajaxContent").html("");
+				$("#runeDetails").load('/preview/productPreviewAjax.do;jsessionid=X?sku=' + sku + '&costOverride='+costOverride);
+			}		
+						
+			
+			function loadError(error)
+			{
+				error = error.replace(/^\s+|\s+$/g,"");//.replace(/<.*?>/g, '');
+				
+				//var s = error.indexOf("Support.")+8;
+				//error = encodeURI(jQuery.trim(error.substr(s,error.length)));
+				//alert(error);
+				error = encodeURI(error);
+				
+				detailsLoading = true;
+				$("#runeDetails").html("");
+				$("#TB_ajaxContent").html("");
+				$("#runeDetails").load('/preview/productPreviewError.do;jsessionid=X?error='+error+'');
+			}					
+			
+			function loadBaseDetails(type,runeid){
+					detailsLoading = true;
+					$("#runeDetails").html("");
+					$("#TB_ajaxContent").html("");
+					$("#runeDetails").load('/preview/frontPreviewAjax.do;jsessionid=X?t=' + type + '&i=' + runeid);
+			}
+			
+			function fb_loggedin(){
+					
+						document.getElementById("fbconnect").innerHTML="<a href='#' onclick='FB.Connect.logout(fb_loggedout()); return false;' class='fbconnect_login_button FBConnectButton FBConnectButton_Small'><span id='RES_ID_fb_login_text' class='FBConnectButton_Text'>Logout</span></a>";
+						
+					
+			}
+			
+			function fb_loggedout(){
+			
+					
+						document.getElementById("fbconnect").innerHTML="<a href='#' onclick='FB.Connect.requireSession(facebook_onlogin()); return false;' class='fbconnect_login_button FBConnectButton FBConnectButton_Small'><span id='RES_ID_fb_login_text' class='FBConnectButton_Text'>Connect</span></a>";
+						
+					
+			}
+			
+			function facebook_onlogin(){
+			
+				FB.Facebook.get_sessionState().waitUntilReady(function(){
+					var session = FB.getSession();
+					$("#TB_window").remove();
+					tb_show("Facebook Connect","/security/redirect.do;jsessionid=X?fbc=1&TB_iframe=true&height=500&width=750&fb_sig_user=&fb_sig_user=" + session.uid +"&fb_sig_session_key=" + session.session_key);
+					fb_loggedin();
+				});
+			}
+			
+			function loadDeck(step){
+				//$("#currentBGdeck").load('/runes/manager.do;jsessionid=X?a=0&fb=&init='+ step+ '&ignoreMe=' + new Date().getTime());
+			}
+			
+			function loadRealms(){
+				$("#realmList").load('/realms/listselect.do;jsessionid=X');
+				$("#realmList2").load('/realms/listselect.do;jsessionid=X');
+			}
+			
+			function toggleRMTabs(tabId){
+
+				hideRMTabs();
+
+				switch (tabId){
+				case 1:
+					$("#champions_tab").show();
+					break;
+				case 2:
+					$("#spells_tab").show();
+					break;
+				case 3:
+					$("#equipment_tab").show();
+					break;
+				case 4:
+					$("#relics_tab").show();
+					break;
+				case 8:
+					$("#avatars_tab").show();
+					break;
+				}
+			}
+
+			function hideRMTabs(){
+				$("#collectionLoader").hide();
+				$("#spells_tab").hide();
+				$("#champions_tab").hide();
+				$("#relics_tab").hide();
+				$("#equipment_tab").hide();
+				$("#avatars_tab").hide();
+			}
+
+			function switchBG(battlegroup,c){
+				var env = '/runes/manager.do;jsessionid=X?a=';
+				var isfb = gup("fb");
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+c+'&s='+battlegroup+isfb;
+			}
+
+			function switchFaction(faction,crCollection){
+				var env = '/runes/manager.do;jsessionid=X?a=';
+				var isfb = gup("fb");
+				var alpha = gup("alpha");
+				if(alpha != ""){ alpha = "&alpha="+alpha; }
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+crCollection+'&f='+faction+isfb+alpha;
+			}
+			function switchLevel(level,crCollection){
+				var env = '/runes/manager.do;jsessionid=X?a=';
+				var isfb = gup("fb");
+				var alpha = gup("alpha");
+				if(alpha != ""){ alpha = "&alpha="+alpha; }
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+crCollection+'&l='+level+isfb+alpha;
+			}
+			function switchRarity(rarity,crCollection){
+				var env = '/runes/manager.do;jsessionid=X?a=';
+				var isfb = gup("fb");
+				var alpha = gup("alpha");
+				if(alpha != ""){ alpha = "&alpha="+alpha; }
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+crCollection+'&r='+rarity+isfb+alpha;
+			}
+			function switchRace(race,crCollection){
+				var env = '/runes/manager.do;jsessionid=X?a=';
+				var isfb = gup("fb");
+				var alpha = gup("alpha");
+				if(alpha != ""){ alpha = "&alpha="+alpha; }
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+crCollection+'&race='+race+isfb+alpha;
+			}
+			function switchClass(theClass,crCollection){
+				var env = '/runes/manager.do;jsessionid=X?a=';
+				var isfb = gup("fb");
+				var alpha = gup("alpha");
+				if(alpha != ""){ alpha = "&alpha="+alpha; }
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+crCollection+'&class='+theClass+isfb+alpha;
+			}
+			function switchSet(set,crCollection){
+				var env = '/runes/manager.do;jsessionid=X?a=';
+				var isfb = gup("fb");
+				var alpha = gup("alpha");
+				if(alpha != ""){ alpha = "&alpha="+alpha; }
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+crCollection+'&set='+set+isfb+alpha;
+			}
+			function switch24hours(){
+				$("#bgCollection").load('/runes/manager.do;jsessionid=X?a='+currCollection+'&last24=1');
+			}
+			function switchCurrentCollection(){
+				$("#bgCollection").load('/runes/manager.do;jsessionid=X?a='+currCollection);
+			}
+			function toggleCollection(setting){
+				if(setting == 'hide'){
+					$("#bgCollection").load('/runes/manager.do;jsessionid=X?a='+currCollection+'&cv=1');
+				}
+				else if(setting == 'show'){
+					$("#bgCollection").load('/runes/manager.do;jsessionid=X?a='+currCollection);
+				}
+			}
+			
+var timeout    = 500;
+var closetimer = 0;
+var ddmenuitem = 0;
+var ddie6fix = 0;
+
+function jsddm_open()
+{
+	jsddm_canceltimer();
+	jsddm_close();
+	ddmenuitem = $(this).find('ul').css('visibility', 'visible');
+	
+	if(pos = ddmenuitem.position())
+	{
+		ddie6fix = $('#ddie6fix').css({ 'display' : 'block', 'top' : pos.top, 'left' : pos.left, 'width' : ddmenuitem.width(), 'height' : ddmenuitem.height() });
+	}
+}
+
+function jsddm_close()
+{
+	if (ddmenuitem) ddmenuitem.css('visibility', 'hidden');
+	if (ddie6fix) ddie6fix.css('display', 'none');
+}
+
+function jsddm_timer()
+{  closetimer = window.setTimeout(jsddm_close, timeout);}
+
+function jsddm_canceltimer()
+{  if(closetimer)
+   {  window.clearTimeout(closetimer);
+      closetimer = null;}}
+
+document.onclick = jsddm_close;
+$(document).ready(function()
+{  
+
+	$("#eventsBox").hide();
+	
+	$('#jsddm > li').bind('mouseover', jsddm_open)
+    $('#jsddm > li').bind('mouseout',  jsddm_timer)
+    $('#jsddm_acct > li').bind('mouseover', jsddm_open)
+    $('#jsddm_acct > li').bind('mouseout',  jsddm_timer)});
+	
+			$(document).ready(function(){
+			
+		
+				
+		
+			
+				
+					
+				
+			
+				
+				$("#slider").easySlider({
+					prevText: '<img src="/_themes/global/market_left_arrow.gif;jsessionid=X" border="0">',
+					nextText: '<img src="/_themes/global/market_right_arrow.gif;jsessionid=X" border="0">'
+				});
+					
+				
+					
+				
+
+				
+					
+				
+			});
+
+			$(function() {
+
+					
+
+					function runProfileWin(){
+						//get effect type from
+						var selectedEffect = "blind";
+
+						//most effect types need no options passed by default
+						var options = {};
+
+						//run the effect
+						$("#profile_win").toggle(selectedEffect,options,200);
+					}
+
+
+					$("#profile_bg").hover(function() {
+						runProfileWin();
+						return false;
+					});
+					$("#profile_win").blur(function() {
+						runProfileWin();
+						return false;
+					});
+
+					//run the currently selected effect
+					function runOSWin(){
+						//get effect type from
+						var selectedEffect = "blind";
+
+						//most effect types need no options passed by default
+						var options = {};
+
+						//run the effect
+						$("#os_win").toggle(selectedEffect,options,200);
+					}
+					//set effect from select menu value
+
+					$("#os_bg").click(function() {
+						runOSWin();
+						return false;
+					});
+
+					$("#btn_news_tab").click(function () {
+				      $("#newsBox").show();
+				      $("#eventsBox").hide();
+				    });
+
+					$("#btn_close_notice").click(function () {
+					      alertSetting('close');
+				    });
+
+					$("#btn_events_tab").click(function () {
+				      $("#eventsBox").show();
+				      $("#newsBox").hide();
+				    });
+
+						$("#dialog").dialog({
+						bgiframe: true,
+						modal: true,
+						buttons: {
+							Ok: function() {
+								$(this).dialog('close');
+							}
+						}
+					});
+			});
+
+			function getSplashSetting(){
+/* disablin splash screen
+				if ( Get_Cookie( 'splashPox' ) ){
+					// user has seen splash screen already, don't show it
+
+				}else{
+					Set_Cookie( 'splashPox', true, 60, '/', '', '' );
+					tb_show("SplashDetail","#TB_inline?height=515&width=675&inlineId=hiddenModalContent&modal=true");
+				}
+*/
+			}
+
+			function alertSetting(alertState){
+				if ( Get_Cookie( 'poxAlert' ) ){
+					$("#merge_notice").hide();
+				}else if(alertState == 'close'){
+					$("#merge_notice").hide();
+					Set_Cookie( 'poxAlert', true, 60, '/', '', '' );
+				}
+			}
+			function setTheme(themeId){
+				Set_Cookie( 'themeSetting', themeId, 60, '/', '', '' );
+			}
+
+            function poxLogout(){
+             Set_Cookie( 'fbes_', '', 0, '/','','');
+             window.location="/security/logout.do;jsessionid=X";
+            }
+
+			function toggleDropdown(divId,initialClass,nextClass){
+				if($(divId).hasClass(initialClass) == true){
+					$(divId).addClass(nextClass);
+					$(divId).removeClass(initialClass);
+				}
+				else {
+					$(divId).addClass(initialClass);
+					$(divId).removeClass(nextClass);
+				}
+			}
+
+			//set new cid or do nothing
+			function Set_Cookie( name, value, expires, path, domain, secure )
+			{
+				var today = new Date();
+				today.setTime( today.getTime() );
+					if ( expires )
+					{
+						expires = expires * 1000 * 60 * 60 * 24;
+					}
+				var expires_date = new Date( today.getTime() + (expires) );
+
+				document.cookie = name + "=" +escape( value ) +
+				( ( expires ) ? ";expires=" + expires_date.toGMTString() : "" ) +
+				( ( path ) ? ";path=" + path : "" ) +
+				( ( domain ) ? ";domain=" + domain : "" ) +
+				( ( secure ) ? ";secure" : "" );
+			}
+
+			function Get_Cookie( check_name ) {
+				var a_all_cookies = document.cookie.split( ';' );
+				var a_temp_cookie = '';
+				var cookie_name = '';
+				var cookie_value = '';
+				var b_cookie_found = false; // set boolean t/f default f
+
+				for ( i = 0; i < a_all_cookies.length; i++ )
+				{
+					// now we'll split apart each name=value pair
+					a_temp_cookie = a_all_cookies[i].split( '=' );
+
+
+					// and trim left/right whitespace while we're at it
+					cookie_name = a_temp_cookie[0].replace(/^\s+|\s+$/g, '');
+
+					// if the extracted name matches passed check_name
+					if ( cookie_name == check_name )
+					{
+						b_cookie_found = true;
+						// we need to handle case where cookie has no value but exists (no = sign, that is):
+						if ( a_temp_cookie.length > 1 )
+						{
+							cookie_value = unescape( a_temp_cookie[1].replace(/^\s+|\s+$/g, '') );
+						}
+						// note that in cases where cookie is initialized but no value, null is returned
+						return cookie_value;
+						break;
+					}
+					a_temp_cookie = null;
+					cookie_name = '';
+				}
+				if ( !b_cookie_found )
+				{
+					return null;
+				}
+			}
+
+			function gup( name )
+			{
+			  name = name.replace(/[\[]/,"\\\[").replace(/[\]]/,"\\\]");
+			  var regexS = "[\\?&]"+name+"=([^&#]*)";
+			  var regex = new RegExp( regexS );
+			  var results = regex.exec( window.location.href );
+			  if( results == null )
+			    return "";
+			  else
+			    return results[1];
+			}
+
+			 function sleep(delay)
+			 {
+			     var start = new Date().getTime();
+			     while (new Date().getTime() < start + delay);
+			 }
+
+				function gotoRegistration() {
+
+					var cidParam = gup( 'cid' );
+					var acParam = gup( 'ac' );
+					var param = "";
+					var cachedCid = Get_Cookie( 'cidPox' );
+
+					if(cidParam && acParam)
+					{
+						param="/register.do;jsessionid=X&cid=,"+cachedCid+"&ac="+acParam;
+					}
+					else if(cidParam){
+						param="/register.do;jsessionid=X&cid=,"+cachedCid+"&ac=";
+					}
+					else if(acParam){
+						if(Get_Cookie( 'cidPox' ) ){
+							param="/register.do;jsessionid=X&cid=,"+cachedCid+"&ac="+acParam;
+						}
+						else{
+							param="/register.do;jsessionid=X&cid=";
+						}
+					}
+					else{
+						if(Get_Cookie( 'cidPox' ) ){
+							param="/register.do;jsessionid=X&cid=,"+cachedCid+"&ac=";
+						}
+						else{
+							param="/register.do;jsessionid=X&cid=";
+						}
+					}
+					window.location = param;
+
+				}
+				</script>
+			
+		
+
+				
+			</head>
+
+			<body  >
+				
+			
+			<ul id="links"></ul>
+			<div class='container'>
+				
+					
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+    
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+
+
+
+
+
+
+
+
+                
+<div class='menu'>
+        <div class="theme_dd">
+            <div class="left" style="font:Bold 11px Arial; color:#74736c;padding:3px;width:42px;display:inline;">Theme:</div>
+            <div class="left" style="display:inline;position:absolute;top:4px;left:80px;"><a href="javascript:void(0);" id="theme_select" onClick="toggleDropdown('#theme_win','theme_expand','theme_collapse');"><img src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/theme_dropdown.gif" border="0"></a></div>
+            <div id="theme_win" class="theme_collapse" style="z-index:351;">
+                <span style="padding-bottom:14px;top:10px;position:relative;display:block;">K'thir Forest</span>
+                <p><a href="javascript:void(0);" onclick="setTheme('generic');window.location.reload();">Pox Nora</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('forglar_swamp');window.location.reload();">Forglar Swamp</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('forsaken_wastes');window.location.reload();">Forsaken Wastes</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('ironfist_stronghold');window.location.reload();">Ironfist Stronghold</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('kthir_forest');window.location.reload();">K'thir Forest</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('kanen');window.location.reload();">Kanen</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('leoss');window.location.reload();">Leoss</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('savage_tundra');window.location.reload();">Savage Tundra</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('shattered_peaks');window.location.reload();">Shattered Peaks</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('stitched');window.location.reload();">Stitched</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('sundered_lands');window.location.reload();">Sundered Lands</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('tortuns');window.location.reload();">Tortuns</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('the_underdepths');window.location.reload();">Underdepths</a></p>
+            <span style="position:absolute;top:0px;left:0px;display:block;"><a href="javascript:void(0);" id="theme_select" onClick="toggleDropdown('#theme_win','theme_expand','theme_collapse');"><img src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/clear.gif" width="136" height="20" border="0"></a></span>
+                </div>
+        </div>
+        <br class="clear">
+        <div class="logo_home">
+            <a href="/;jsessionid=X"><img src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/clear.gif" width="400" height="96" border="0"></a>
+        </div>
+        <br class="clear">
+        <div class="account_links">
+        
+            <div id="fbconnect" style="display:inline;"></div> &nbsp;&nbsp; <a href="/security/login.do;jsessionid=X" id="login_gnav">Login</a> or <a href="/register.do;jsessionid=X" id="register_gnav">Register</a> &nbsp;&nbsp; <a href="javascript:void(0)" data-uv-lightbox="classic_widget" data-uv-mode="full" data-uv-primary-color="#5bb2d8" data-uv-link-color="#5bb2d8" data-uv-default-mode="support" data-uv-forum-id="238837">Help</a>
+        
+        
+        </div>
+        <br class="clear">
+        
+        <div style="position:absolute;top:38px;left:42px;display:inline;">
+            <a href="/security/login.do;jsessionid=X"><img src="https://d2aao99y1mip6n.cloudfront.net/images/buttons/btn_playnow.gif" border="0" style="display:block;"/></a>
+        </div>
+        
+        <div class='menu_items'>
+            <!--[if IE 6]><iframe id="ddie6fix" style="visibility: visible; display: none; position: absolute; margin-top: 17px; z-index: 100;" frameborder="0"></iframe><![endif]-->
+            <ul id="jsddm">
+                <li><a href="/;jsessionid=X">Home</a></li>
+                <li><a href="/info/features.do;jsessionid=X">Game Info</a>
+                    <ul style="position: absolute; z-index: 200;">
+                        <li><a href="/download.do;jsessionid=X">Download Game</a></li>
+                        <li><a href="/info/features.do;jsessionid=X">Overview</a></li>
+                        <li><a href="/factions/viewfactionprofile.do;jsessionid=X">Factions</a></li>
+                        <li><a href="/avatars/viewavatar.do;jsessionid=X">Avatars</a></li>
+                        <li><a href="/info/publicdecks.do;jsessionid=X">Public Decks</a></li>
+                        <li><a href="/info/gettingstarted.do;jsessionid=X">Getting Started</a></li>
+                        <li><a href="/info/story.do;jsessionid=X">The Pox Nora Story</a></li>
+                        
+                        
+                    </ul>
+                </li>
+                <li><a href="/info/media.do;jsessionid=X">Media</a>
+                    <ul style="position: absolute; z-index: 200;">
+                        <li><a href="/info/media.do;jsessionid=X#screenshots">Screenshots</a></li>
+                        <li><a href="/info/media.do;jsessionid=X#wallpaper">Wallpaper</a></li>
+                    </ul>
+                </li>
+                <li><a href="/store/index.do;jsessionid=X">Marketplace</a></li>
+                <li><a href="/runes/manager.do;jsessionid=X">Rune Management</a>
+                    <ul style="position: absolute; z-index: 200;">
+                        <li><a href="/runes/manager.do?service=http://www.poxnora.com/rankings/;jsessionid=Xrunes/manager.do">Rune Manager</a></li>
+                        <li><a href="/trader/listtrades.do?service=http://www.poxnora.com/rankings/;jsessionid=Xtrader/listtrades.do">Rune Trader</a></li>
+                        <li><a href="/runes/forge.do;jsessionid=X">Rune Forge</a></li>
+                        <li><a href="/runes/checklist.do;jsessionid=X">Rune Checklist</a></li>
+                    </ul>
+                </li>
+                <li><a href="/rankings/front.do;jsessionid=X?o=0&d=1">Rankings</a>
+                    <ul style="position: absolute; z-index: 200;">
+                        <li><a href="/rankings/front.do;jsessionid=X?o=0&d=1">Solo Leaderboard</a></li>
+                        <li><a href="/rankings/team.do;jsessionid=X?o=0&d=1">Team Leaderboard</a></li>
+                        <li><a href="/rankings/guilds.do;jsessionid=X">Guilds</a></li>
+                        <li><a href="/info/drumsofwar.do;jsessionid=X">Drums of War</a></li>
+                        <li><a href="/rankings/searchrankings.do;jsessionid=X">Search for Player</a></li>
+                    </ul>
+                </li>
+                <li><a href="http://forums.poxnora.com/">Forums</a></li>
+            </ul>
+        </div>
+    </div>
+    
+
+				
+
+				
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+    
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+
+
+
+
+	
+		<div class='main_top_sub'></div>
+		<div class='main_body_sub'>
+		<div class='left_shoulder'>
+			<img src="https://d2aao99y1mip6n.cloudfront.net/_themes/kthir_forest/topcap_left.gif" style='display:block;'>
+		</div>
+		<div class='right_shoulder'>
+			<img src="https://d2aao99y1mip6n.cloudfront.net/_themes/kthir_forest/topcap_right.gif" style='display:block;'>
+		</div>
+		<div class='wide_content'>
+	
+	
+
+
+			
+
+                
+
+				
+	<h1 class="content_h1">Solo League Leaders</h1>
+		
+	<div id="badgeNameBox" style="display:none; position:absolute; width:20px">
+		
+
+ 
+
+
+
+
+
+
+
+
+	
+
+
+<table cellspacing="0" cellpadding="0" class="poxBorder" style="" width="100%">
+<tr>
+	<td class="topLeft"></td>
+	<td class="top"></td>
+	<td class="topRight"></td>
+</tr>
+<tr>
+	<td class="left"><img src="https://d2aao99y1mip6n.cloudfront.net/images/spacer.gif" width="11" height="1"/></td>
+	<td class="" style=" " valign="top">
+
+
+			<div id="badgeNameBoxContent" style="background-color:#000000; padding:10px"></div>
+		
+
+	</td>
+	<td class="right"><img src="https://d2aao99y1mip6n.cloudfront.net/images/spacer.gif" width="11" height="1"/></td>
+</tr>
+<tr>
+	<td class="bottomLeft"></td>
+	<td class="bottom"></td>
+	<td class="bottomRight"></td>
+</tr>
+</table>
+
+	</div>
+			
+	<div class="black_box rankings-box" style="margin-top:10px;">
+		<div style="width:80px;" class="rowsHeader left"><p class="left" style="margin-top:10px"></p></div>
+		<div style="width:257px;" class="rowsHeader left"><img src="/_themes/global/arrow_down.gif;jsessionid=X" class="rowsHeaderArrow left"><p class="left" style="margin-top:10px;"><a href="?o=3&d=1&username=">Player</a></p></div>
+		<div style="width:104px;" class="rowsHeader left"><img src="/_themes/global/arrow_down.gif;jsessionid=X" class="rowsHeaderArrow left"><p class="left" style="margin-top:10px;"><a href="?o=0&d=0&username=">Rating</a></div>
+		<div style="width:78px;" class="rowsHeader left"><img src="/_themes/global/arrow_down.gif;jsessionid=X" class="rowsHeaderArrow left"><p class="left" style="margin-top:10px;"><a href="?o=4&d=1&username=">Wins</a></p></div>
+		<div style="width:78px;" class="rowsHeader left"><img src="/_themes/global/arrow_down.gif;jsessionid=X" class="rowsHeaderArrow left"><p class="left" style="margin-top:10px;"><a href="?o=5&d=1&username=">Losses</a></p></div>
+		<div style="width:107px;" class="rowsHeader left"><img src="/_themes/global/arrow_down.gif;jsessionid=X" class="rowsHeaderArrow left"><p class="left" style="margin-top:10px;"><a href="?o=6&d=1&username=">Win %</a></p></div>
+		<div style="width:120px;" class="rowsHeader left"><img src="/_themes/global/arrow_down.gif;jsessionid=X" class="rowsHeaderArrow left"><p class="left" style="margin-top:10px"><a href="?o=1&d=1&username=">Season Rank</a></p></div>
+
+		<br class="clear">
+
+		
+			
+			
+				
+
+				
+					
+				
+
+				
+
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">1</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league1.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Elf4ntGun" style="color: rgb(0, 75, 255);">Elf4ntGun</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1438</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">12282</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">4668</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">72%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">1</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">2</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league2_rank1.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=luva" style="color: rgb(0, 125, 255);">luva</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1416</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">2986</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1729</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">63%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">2</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">3</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league2_rank2.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=ThePain2314" style="color: rgb(75, 150, 255);">ThePain2314</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1390</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">3729</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1103</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">77%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">3</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">4</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league2_rank2.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=RainElf" style="color: rgb(75, 150, 255);">RainElf</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1388</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">3365</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">2317</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">59%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">4</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">5</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league2_rank2.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=WildGorilla" style="color: rgb(75, 150, 255);">WildGorilla</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1373</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">357</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">79</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">82%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">5</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">6</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league2_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=zeya231" style="color: rgb(125, 175, 255);">zeya231</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1361</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">6264</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">2374</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">73%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">6</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">7</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league2_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Kingttar" style="color: rgb(125, 175, 255);">Kingttar</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1346</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1728</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">683</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">72%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">7</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">8</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league2_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Joa1996" style="color: rgb(125, 175, 255);">Joa1996</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1339</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">4990</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">2489</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">67%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">8</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">9</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league2_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Luvadata" style="color: rgb(125, 175, 255);">Luvadata</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1319</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">5986</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">2522</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">70%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">10</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">10</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league2_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Cafz" style="color: rgb(125, 175, 255);">Cafz</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1315</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">2429</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1139</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">68%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">9</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">11</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank1.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=D76A40NO96" style="color: rgb(150, 200, 255);">D76A40NO96</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1315</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1344</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1140</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">54%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">11</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">12</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank1.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=MentalMoles" style="color: rgb(150, 200, 255);">MentalMoles</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1292</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">8819</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">3491</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">72%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">12</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">13</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank1.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=ahazIitt" style="color: rgb(150, 200, 255);">ahazIitt</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1291</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">6528</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">2346</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">74%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">13</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">14</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank1.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=panzhuqi1" style="color: rgb(150, 200, 255);">panzhuqi1</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1283</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">2476</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1994</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">55%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">14</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">15</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank2.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Sagwa_is_Apple" style="color: rgb(175, 220, 255);">Sagwa_is_Apple</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1272</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">107</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">28</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">79%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">17</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">16</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank1.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=catstrofe" style="color: rgb(150, 200, 255);">catstrofe</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1270</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">5650</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1862</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">75%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">15</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">17</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank1.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=jeffcr7" style="color: rgb(150, 200, 255);">jeffcr7</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1270</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">2623</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1872</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">58%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">15</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">18</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank2.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Jamesisbad" style="color: rgb(175, 220, 255);">Jamesisbad</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1261</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">143</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">105</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">58%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">18</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">19</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank2.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=vampiro85" style="color: rgb(175, 220, 255);">vampiro85</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1256</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">14611</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">9533</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">61%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">19</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">20</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank2.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=smachnio" style="color: rgb(175, 220, 255);">smachnio</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1252</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">5264</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">6106</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">46%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">20</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">21</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank2.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=FlyingFinn" style="color: rgb(175, 220, 255);">FlyingFinn</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1251</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">6913</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">3186</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">68%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">21</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">22</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank2.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=lanu" style="color: rgb(175, 220, 255);">lanu</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1242</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">4245</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">2457</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">63%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">22</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">23</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank2.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=DiceM0ney" style="color: rgb(175, 220, 255);">DiceM0ney</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1237</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">2807</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1947</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">59%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">23</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">24</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank2.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Oxkill" style="color: rgb(175, 220, 255);">Oxkill</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1235</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">11039</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">8744</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">56%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">24</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">25</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank2.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=winning914208" style="color: rgb(175, 220, 255);">winning914208</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1228</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">8629</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">10826</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">44%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">25</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">26</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Minamia" style="color: rgb(200, 240, 255);">Minamia</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1227</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1769</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1359</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">57%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">29</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">27</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=TinyDragon" style="color: rgb(200, 240, 255);">TinyDragon</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1220</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">21774</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">7435</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">75%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">26</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">28</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=SonTungvn" style="color: rgb(200, 240, 255);">SonTungvn</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1216</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">12777</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">7359</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">63%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">27</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">29</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Hellir" style="color: rgb(200, 240, 255);">Hellir</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1216</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1776</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">898</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">66%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">27</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">30</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Luring" style="color: rgb(200, 240, 255);">Luring</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1211</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1740</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1024</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">63%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">30</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">31</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Daghart" style="color: rgb(200, 240, 255);">Daghart</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1208</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">691</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">674</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">51%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">31</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">32</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Lewd" style="color: rgb(200, 240, 255);">Lewd</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1207</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">669</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">297</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">69%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">32</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">33</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=CHUNGSOCOM" style="color: rgb(200, 240, 255);">CHUNGSOCOM</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1203</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">93</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">11</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">89%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">33</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">34</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=sugavara" style="color: rgb(200, 240, 255);">sugavara</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1202</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1098</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">940</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">54%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">34</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">35</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=cabelobr" style="color: rgb(200, 240, 255);">cabelobr</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1202</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">5284</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">4880</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">52%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">34</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">36</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=racoomer_" style="color: rgb(200, 240, 255);">racoomer_</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1199</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">108</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">24</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">82%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">36</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">37</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Ruben-Ocampo" style="color: rgb(200, 240, 255);">Ruben-Ocampo</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1198</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">97</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">47</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">67%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">37</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">38</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Devilswrath" style="color: rgb(200, 240, 255);">Devilswrath</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1189</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">115</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">27</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">81%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">38</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg2">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">39</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=4cid" style="color: rgb(200, 240, 255);">4cid</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1187</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">5641</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">5585</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">50%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">39</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+					<div class="rowBg1">
+						<div class="rowsCell1 left" style="width:70px;text-align:center;"><p class="rowsCell1Txt">40</p></div>
+						<div class="rowsCell2 left" style="width:257px;"><p class="rowsCell2Txt"><img src="https://d2aao99y1mip6n.cloudfront.net/images/leagues/solo_league3_rank3.png"/> <a href="/users/viewprofile.do;jsessionid=X?u=Error" style="color: rgb(200, 240, 255);">Error</a></p></div>
+						<div class="rowsCell2 left" style="width:111px;text-align:center;"><p class="rowsCell2Txt">1183</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">1226</p></div>
+						<div class="rowsCell2 left" style="width:78px;text-align:center;"><p class="rowsCell2Txt">661</p></div>
+						<div class="rowsCell2 left" style="width:100px;text-align:center;"><p class="rowsCell2Txt">65%</p></div>
+						<div class="rowsCell1 left" style="width:110px;text-align:center;"><p class="rowsCell1Txt">40</p></div>
+
+						
+						
+					</div>
+
+					<br class="clear">
+				
+
+				<div class="pagination right">
+					
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="pager">
+	<table width="100%" cellspacing=0 cellpadding=0>
+		<tr>
+			<td>
+				
+				
+				
+				
+				
+				
+				
+								
+								
+				
+				
+					
+						
+					
+				
+
+				
+				
+				
+				
+				
+				
+				
+				
+				
+					
+				
+				
+				
+				
+				
+				
+				
+
+				Page:
+
+				
+
+				
+					
+						
+							
+								1&nbsp;
+							
+							
+						
+					
+						
+							
+							
+								
+									
+										<a href="?o=0&d=1&p=1&fb=">2</a>&nbsp;
+									
+									
+								
+							
+						
+					
+						
+							
+							
+								
+									
+										<a href="?o=0&d=1&p=2&fb=">3</a>&nbsp;
+									
+									
+								
+							
+						
+					
+						
+							
+							
+								
+									
+										<a href="?o=0&d=1&p=3&fb=">4</a>&nbsp;
+									
+									
+								
+							
+						
+					
+						
+							
+							
+								
+									
+										<a href="?o=0&d=1&p=4&fb=">5</a>&nbsp;
+									
+									
+								
+							
+						
+					
+						
+							
+							
+								
+									
+										<a href="?o=0&d=1&p=5&fb=">6</a>&nbsp;
+									
+									
+								
+							
+						
+					
+						
+							
+							
+								
+									
+										<a href="?o=0&d=1&p=6&fb=">7</a>&nbsp;
+									
+									
+								
+							
+						
+					
+						
+							
+							
+								
+									
+										<a href="?o=0&d=1&p=7&fb=">8</a>&nbsp;
+									
+									
+								
+							
+						
+					
+						
+							
+							
+								
+									
+										<a href="?o=0&d=1&p=8&fb=">9</a>&nbsp;
+									
+									
+								
+							
+						
+					
+						
+							
+							
+								
+									
+										<a href="?o=0&d=1&p=9&fb=">10</a>&nbsp;
+									
+									
+								
+							
+						
+					
+				
+				
+				
+
+						
+							<a href="?o=0&d=1&p=1&fb="><img src="https://d2aao99y1mip6n.cloudfront.net/images/arrow_right.png" border="0" alt=">"/></a>
+						
+
+				
+				<br style="clear: left"/>
+			</td>
+			
+		</tr>
+	</table>
+</div>
+
+				</div>
+
+				<br class="clear">
+			
+		
+	</div>
+
+
+			
+			
+				
+
+
+
+
+
+
+
+
+
+	
+		
+			</div>
+			<br class="clear">
+			
+			<br class="clear">
+			<div style="height:252px;"></div>
+			<br class="clear">
+			</div>
+			<div class='main_bot_sub'>
+			<div style="position:absolute;top:-190px;left:220px;">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+    
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+
+
+
+
+	<div class="phat_footer">
+	
+		<div class="left"><h2>Game Info</h2><br/>
+			<a href="/info/features.do;jsessionid=X">Overview</a><br>
+			<a href="/info/media.do;jsessionid=X">Media</a><br>
+			<a href="/factions/viewfactionprofile.do;jsessionid=X">Factions</a><br>
+			<a href="/avatars/viewavatar.do;jsessionid=X">Avatars</a><br>
+			<a href="/info/gettingstarted.do;jsessionid=X?i=1">Getting Started</a><br>
+			<a href="/info/story.do;jsessionid=X">The Pox Nora Story</a><br>
+			<a href="/info/listfaqs.do;jsessionid=X">FAQs</a><br>
+		</div>
+		
+		<div class="left">
+			<img src="/_themes/global/footer_divider.gif;jsessionid=X" width="2" height="195">
+		</div>
+						
+		<div class="left"><h2>Community</h2><br/>
+			<a href="http://forums.poxnora.com/">Forums</a><br>
+			<a href="/rankings/front.do;jsessionid=X">Leaderboard</a><br>
+			<a href="/rankings/guilds.do;jsessionid=X">Guild Rankings</a><br>
+			<a href="/info/drumsofwar.do;jsessionid=X">Drums of War</a>
+		</div>
+		
+		<div class="left">
+			<img src="/_themes/global/footer_divider.gif;jsessionid=X" width="2" height="195">
+		</div>
+
+		<div class="left"><h2>Marketplace</h2><br/>
+			<a href="/store/index.do;jsessionid=X">Buy Packs</a><br>
+			<a href="/store/index.do;jsessionid=X">Avatars</a><br>
+			<a href="/store/index.do;jsessionid=X">Campaigns</a><br>
+		</div>
+		
+		<div class="left">
+			<img src="/_themes/global/footer_divider.gif;jsessionid=X" width="2" height="195">
+		</div>
+		
+		
+		<div class="left"><h2>My Account</h2><br/>
+			<a href="/security/login.do;jsessionid=X" id="login_footer">Login</a><br>
+			<a href="/register.do;jsessionid=X" id="register_footer">Register</a><br>
+            <a href="javascript:void(0)" data-uv-lightbox="classic_widget" data-uv-mode="full" data-uv-primary-color="#5bb2d8" data-uv-link-color="#5bb2d8" data-uv-default-mode="support" data-uv-forum-id="238837">Help</a>
+		</div>
+		
+	
+	</div>
+		</div>
+			</div>
+		
+		
+	
+
+	<div class='footer'></div>
+	
+	<div class='legal'>
+		<a href="/info/refund.do;jsessionid=X">Refund Policy</a> &nbsp; | &nbsp; <a href="/info/privacy.do;jsessionid=X">Privacy Policy</a> &nbsp; | &nbsp; <a href="/info/terms.do;jsessionid=X">Terms of Service</a> &nbsp; | &nbsp; <a href="/info/codeofconduct.do">Code of Conduct</a>
+	</div>
+
+	<div style="padding: 10px 0 40px 0;">
+		<img src="https://d2aao99y1mip6n.cloudfront.net/images/poxnora_esrb.jpg" style="margin: 0 auto;"/>
+	</div>
+				</div>
+			
+
+            <script type="text/javascript">
+                var _gaq = _gaq || [];
+                _gaq.push(['_setAccount', 'UA-48163720-1']);
+                _gaq.push(['_trackPageview']);
+
+                (function() {
+                    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+                    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+                    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+                })();
+            </script>
+
+            
+	            <!-- UserVoice JavaScript SDK (only needed once on a page) -->
+	            <script>(function(){var uv=document.createElement('script');uv.type='text/javascript';uv.async=true;uv.src='//widget.uservoice.com/CFgjZs7MxX8EQoGBgZWTeA.js';var s=document.getElementsByTagName('script')[0];s.parentNode.insertBefore(uv,s)})()</script>
+
+	            <!-- A tab to launch the Classic Widget -->
+	            <script>
+	                UserVoice = window.UserVoice || [];
+	                UserVoice.push(['showTab', 'classic_widget', {
+	                    mode: 'full',
+	                    primary_color: '#5bb2d8',
+	                    link_color: '#5bb2d8',
+	                    default_mode: 'support',
+	                    forum_id: 238837,
+	                    tab_label: 'Feedback & Support',
+	                    tab_color: '#5bb2d8',
+	                    tab_position: 'middle-left',
+	                    tab_inverted: false
+	                }]);
+	            </script>
+	        
+
+	        <div id="confirm-modal">
+	        	<div style="padding-top: 30px;">
+		        	<a href="javascript:void(0);" class="simplemodal-close" id="close-btn"><img src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/btn_closewindow.gif" border="0"/></a>
+		        	<h1>Confirm</h1>
+		        	<p class="confirm-message"></p>
+		        	<a href="#" class="simplemodal-close fancy-btn"><span>No</span></a>
+		        	<a href="#" class="yes fancy-btn"><span>Yes</span></a>
+		        </div>
+	        </div>
+            <div id="okay-modal">
+	        	<div style="padding-top: 30px;">
+		        	<a href="javascript:void(0);" class="simplemodal-close" id="close-btn"><img src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/btn_closewindow.gif" border="0"/></a>
+		        	<h1>Okay</h1>
+		        	<p class="okay-message"></p>
+		        	<a href="#" class="simplemodal-close fancy-btn"><span>Okay</span></a>
+		        </div>
+	        </div>
+			<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"aee8041f3a2c43e7926508c1fea8c330","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+		</html>

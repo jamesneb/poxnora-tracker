@@ -1,0 +1,1270 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+    
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+<!doctype html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:fb="http://www.facebook.com/2008/fbml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+    <!-- pox-monitor -->
+<link rel="SHORTCUT ICON" href="https://d2aao99y1mip6n.cloudfront.net/images/Pox_icon_2011.png">
+
+	
+	
+		<title>Pox Nora - Login </title>
+	
+
+
+
+
+
+<link href="/styles.css.jsp;jsessionid=0000" rel="stylesheet" type="text/css" />
+
+	
+		<link href="/_themes/kthir_forest/styles.css.jsp;jsessionid=0000"
+			rel="stylesheet" type="text/css" />
+	
+
+
+<link href="/_themes/global/styles.css.jsp;jsessionid=0000"	rel="stylesheet" type="text/css" />
+<link href="https://d2aao99y1mip6n.cloudfront.net/_themes/global/thickbox.css"	rel="stylesheet" type="text/css" />
+<link href="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/jquery.jscrollpane.css" rel="stylesheet" type="text/css" />
+
+
+
+
+
+
+
+
+
+
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/jquery-1.8.3.min.js"></script>
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/jquery-ui-min.js"></script>
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/jquery.mousewheel.js"></script>
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/jquery.jscrollpane.min.js"></script>
+ 		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/thickbox-min.js"></script>
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/easyslider.js"></script>
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/jquery.bt.min.js"></script>
+		<script>var imagePath = "https://d2aao99y1mip6n.cloudfront.net/images/tooltiparrow.gif";</script>
+		<script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/javascript/tooltips.js"></script>
+		<script type="text/javascript" src="/general.js.jsp;jsessionid=0000"></script>
+
+		<script>
+
+			//rune manager functions
+
+			var currCollection;
+			var detailsLoading = false;
+			var fbSessionKey;
+			var fbUserId;
+			var fbcConnect;
+
+			function loadCollection(category,battlegroup,initial,pager){
+				currCollection = category;
+				var last24 = 0;
+				var recentParam = gup( 'recent' );
+				if(recentParam!=""){
+					last24 = "&last24=1";
+				}
+				if(initial){
+					if(last24 != 0){
+						$("#bgCollection").load('/runes/manager.do;jsessionid=0000?a='+category+'&editing=1'+last24+ '&ignoreMe=' + new Date().getTime(), null, function(){toggleRMTabs(category);});
+					}else{
+						$("#bgCollection").load('/runes/manager.do;jsessionid=0000?a='+category+'&editing=1'+ '&ignoreMe=' + new Date().getTime(), null, function(){toggleRMTabs(category);});
+					}
+				}
+				else if(pager){
+					$("#bgCollection").load('/runes/manager.do;jsessionid=0000'+pager, null, function(){toggleRMTabs(category);});
+				}
+				else {
+					if(last24 != 0){
+						$("#bgCollection").load('/runes/manager.do;jsessionid=0000?a='+category+'&s='+ battlegroup+last24+ '&ignoreMe=' + new Date().getTime(), null, function(){toggleRMTabs(category);});
+					}else{
+						$("#bgCollection").load('/runes/manager.do;jsessionid=0000?a='+category+'&s='+ battlegroup+ '&ignoreMe=' + new Date().getTime(), null, function(){toggleRMTabs(category);});
+					}
+				}
+			}
+
+			function loadDetails(type,runeid){
+				if(detailsLoading == false){
+					detailsLoading = true;
+					$("#bgDetails").html("");
+					$("#TB_ajaxContent").html("");
+					$("#bgDetails").load('/runes/select.do;jsessionid=0000?t=' + type + '&r=' + runeid+ '&ignoreMe=' + new Date().getTime());
+				}
+			}
+
+			function loadProductDetails(sku, costOverride)
+			{
+				detailsLoading = true;
+				$("#runeDetails").html("");
+				$("#TB_ajaxContent").html("");
+				$("#runeDetails").load('/preview/productPreviewAjax.do;jsessionid=0000?sku=' + sku + '&costOverride='+costOverride);
+			}		
+						
+			
+			function loadError(error)
+			{
+				error = error.replace(/^\s+|\s+$/g,"");//.replace(/<.*?>/g, '');
+				
+				//var s = error.indexOf("Support.")+8;
+				//error = encodeURI(jQuery.trim(error.substr(s,error.length)));
+				//alert(error);
+				error = encodeURI(error);
+				
+				detailsLoading = true;
+				$("#runeDetails").html("");
+				$("#TB_ajaxContent").html("");
+				$("#runeDetails").load('/preview/productPreviewError.do;jsessionid=0000?error='+error+'');
+			}					
+			
+			function loadBaseDetails(type,runeid){
+					detailsLoading = true;
+					$("#runeDetails").html("");
+					$("#TB_ajaxContent").html("");
+					$("#runeDetails").load('/preview/frontPreviewAjax.do;jsessionid=0000?t=' + type + '&i=' + runeid);
+			}
+			
+			function fb_loggedin(){
+					
+						document.getElementById("fbconnect").innerHTML="<a href='#' onclick='FB.Connect.logout(fb_loggedout()); return false;' class='fbconnect_login_button FBConnectButton FBConnectButton_Small'><span id='RES_ID_fb_login_text' class='FBConnectButton_Text'>Logout</span></a>";
+						
+					
+			}
+			
+			function fb_loggedout(){
+			
+					
+						document.getElementById("fbconnect").innerHTML="<a href='#' onclick='FB.Connect.requireSession(facebook_onlogin()); return false;' class='fbconnect_login_button FBConnectButton FBConnectButton_Small'><span id='RES_ID_fb_login_text' class='FBConnectButton_Text'>Connect</span></a>";
+						
+					
+			}
+			
+			function facebook_onlogin(){
+			
+				FB.Facebook.get_sessionState().waitUntilReady(function(){
+					var session = FB.getSession();
+					$("#TB_window").remove();
+					tb_show("Facebook Connect","/security/redirect.do;jsessionid=0000?fbc=1&TB_iframe=true&height=500&width=750&fb_sig_user=&fb_sig_user=" + session.uid +"&fb_sig_session_key=" + session.session_key);
+					fb_loggedin();
+				});
+			}
+			
+			function loadDeck(step){
+				//$("#currentBGdeck").load('/runes/manager.do;jsessionid=0000?a=0&fb=&init='+ step+ '&ignoreMe=' + new Date().getTime());
+			}
+			
+			function loadRealms(){
+				$("#realmList").load('/realms/listselect.do;jsessionid=0000');
+				$("#realmList2").load('/realms/listselect.do;jsessionid=0000');
+			}
+			
+			function toggleRMTabs(tabId){
+
+				hideRMTabs();
+
+				switch (tabId){
+				case 1:
+					$("#champions_tab").show();
+					break;
+				case 2:
+					$("#spells_tab").show();
+					break;
+				case 3:
+					$("#equipment_tab").show();
+					break;
+				case 4:
+					$("#relics_tab").show();
+					break;
+				case 8:
+					$("#avatars_tab").show();
+					break;
+				}
+			}
+
+			function hideRMTabs(){
+				$("#collectionLoader").hide();
+				$("#spells_tab").hide();
+				$("#champions_tab").hide();
+				$("#relics_tab").hide();
+				$("#equipment_tab").hide();
+				$("#avatars_tab").hide();
+			}
+
+			function switchBG(battlegroup,c){
+				var env = '/runes/manager.do;jsessionid=0000?a=';
+				var isfb = gup("fb");
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+c+'&s='+battlegroup+isfb;
+			}
+
+			function switchFaction(faction,crCollection){
+				var env = '/runes/manager.do;jsessionid=0000?a=';
+				var isfb = gup("fb");
+				var alpha = gup("alpha");
+				if(alpha != ""){ alpha = "&alpha="+alpha; }
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+crCollection+'&f='+faction+isfb+alpha;
+			}
+			function switchLevel(level,crCollection){
+				var env = '/runes/manager.do;jsessionid=0000?a=';
+				var isfb = gup("fb");
+				var alpha = gup("alpha");
+				if(alpha != ""){ alpha = "&alpha="+alpha; }
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+crCollection+'&l='+level+isfb+alpha;
+			}
+			function switchRarity(rarity,crCollection){
+				var env = '/runes/manager.do;jsessionid=0000?a=';
+				var isfb = gup("fb");
+				var alpha = gup("alpha");
+				if(alpha != ""){ alpha = "&alpha="+alpha; }
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+crCollection+'&r='+rarity+isfb+alpha;
+			}
+			function switchRace(race,crCollection){
+				var env = '/runes/manager.do;jsessionid=0000?a=';
+				var isfb = gup("fb");
+				var alpha = gup("alpha");
+				if(alpha != ""){ alpha = "&alpha="+alpha; }
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+crCollection+'&race='+race+isfb+alpha;
+			}
+			function switchClass(theClass,crCollection){
+				var env = '/runes/manager.do;jsessionid=0000?a=';
+				var isfb = gup("fb");
+				var alpha = gup("alpha");
+				if(alpha != ""){ alpha = "&alpha="+alpha; }
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+crCollection+'&class='+theClass+isfb+alpha;
+			}
+			function switchSet(set,crCollection){
+				var env = '/runes/manager.do;jsessionid=0000?a=';
+				var isfb = gup("fb");
+				var alpha = gup("alpha");
+				if(alpha != ""){ alpha = "&alpha="+alpha; }
+				if(isfb != "" && isfb != 'null'){ isfb = "&fb=1"; }
+				window.location = env+crCollection+'&set='+set+isfb+alpha;
+			}
+			function switch24hours(){
+				$("#bgCollection").load('/runes/manager.do;jsessionid=0000?a='+currCollection+'&last24=1');
+			}
+			function switchCurrentCollection(){
+				$("#bgCollection").load('/runes/manager.do;jsessionid=0000?a='+currCollection);
+			}
+			function toggleCollection(setting){
+				if(setting == 'hide'){
+					$("#bgCollection").load('/runes/manager.do;jsessionid=0000?a='+currCollection+'&cv=1');
+				}
+				else if(setting == 'show'){
+					$("#bgCollection").load('/runes/manager.do;jsessionid=0000?a='+currCollection);
+				}
+			}
+			
+var timeout    = 500;
+var closetimer = 0;
+var ddmenuitem = 0;
+var ddie6fix = 0;
+
+function jsddm_open()
+{
+	jsddm_canceltimer();
+	jsddm_close();
+	ddmenuitem = $(this).find('ul').css('visibility', 'visible');
+	
+	if(pos = ddmenuitem.position())
+	{
+		ddie6fix = $('#ddie6fix').css({ 'display' : 'block', 'top' : pos.top, 'left' : pos.left, 'width' : ddmenuitem.width(), 'height' : ddmenuitem.height() });
+	}
+}
+
+function jsddm_close()
+{
+	if (ddmenuitem) ddmenuitem.css('visibility', 'hidden');
+	if (ddie6fix) ddie6fix.css('display', 'none');
+}
+
+function jsddm_timer()
+{  closetimer = window.setTimeout(jsddm_close, timeout);}
+
+function jsddm_canceltimer()
+{  if(closetimer)
+   {  window.clearTimeout(closetimer);
+      closetimer = null;}}
+
+document.onclick = jsddm_close;
+$(document).ready(function()
+{  
+
+	$("#eventsBox").hide();
+	
+	$('#jsddm > li').bind('mouseover', jsddm_open)
+    $('#jsddm > li').bind('mouseout',  jsddm_timer)
+    $('#jsddm_acct > li').bind('mouseover', jsddm_open)
+    $('#jsddm_acct > li').bind('mouseout',  jsddm_timer)});
+	
+			$(document).ready(function(){
+			
+		
+				
+		
+			
+				
+					
+				
+			
+				
+				$("#slider").easySlider({
+					prevText: '<img src="/_themes/global/market_left_arrow.gif;jsessionid=0000" border="0">',
+					nextText: '<img src="/_themes/global/market_right_arrow.gif;jsessionid=0000" border="0">'
+				});
+					
+				
+					
+				
+
+				
+					
+				
+			});
+
+			$(function() {
+
+					
+
+					function runProfileWin(){
+						//get effect type from
+						var selectedEffect = "blind";
+
+						//most effect types need no options passed by default
+						var options = {};
+
+						//run the effect
+						$("#profile_win").toggle(selectedEffect,options,200);
+					}
+
+
+					$("#profile_bg").hover(function() {
+						runProfileWin();
+						return false;
+					});
+					$("#profile_win").blur(function() {
+						runProfileWin();
+						return false;
+					});
+
+					//run the currently selected effect
+					function runOSWin(){
+						//get effect type from
+						var selectedEffect = "blind";
+
+						//most effect types need no options passed by default
+						var options = {};
+
+						//run the effect
+						$("#os_win").toggle(selectedEffect,options,200);
+					}
+					//set effect from select menu value
+
+					$("#os_bg").click(function() {
+						runOSWin();
+						return false;
+					});
+
+					$("#btn_news_tab").click(function () {
+				      $("#newsBox").show();
+				      $("#eventsBox").hide();
+				    });
+
+					$("#btn_close_notice").click(function () {
+					      alertSetting('close');
+				    });
+
+					$("#btn_events_tab").click(function () {
+				      $("#eventsBox").show();
+				      $("#newsBox").hide();
+				    });
+
+						$("#dialog").dialog({
+						bgiframe: true,
+						modal: true,
+						buttons: {
+							Ok: function() {
+								$(this).dialog('close');
+							}
+						}
+					});
+			});
+
+			function getSplashSetting(){
+/* disablin splash screen
+				if ( Get_Cookie( 'splashPox' ) ){
+					// user has seen splash screen already, don't show it
+
+				}else{
+					Set_Cookie( 'splashPox', true, 60, '/', '', '' );
+					tb_show("SplashDetail","#TB_inline?height=515&width=675&inlineId=hiddenModalContent&modal=true");
+				}
+*/
+			}
+
+			function alertSetting(alertState){
+				if ( Get_Cookie( 'poxAlert' ) ){
+					$("#merge_notice").hide();
+				}else if(alertState == 'close'){
+					$("#merge_notice").hide();
+					Set_Cookie( 'poxAlert', true, 60, '/', '', '' );
+				}
+			}
+			function setTheme(themeId){
+				Set_Cookie( 'themeSetting', themeId, 60, '/', '', '' );
+			}
+
+            function poxLogout(){
+             Set_Cookie( 'fbes_', '', 0, '/','','');
+             window.location="/security/logout.do;jsessionid=0000";
+            }
+
+			function toggleDropdown(divId,initialClass,nextClass){
+				if($(divId).hasClass(initialClass) == true){
+					$(divId).addClass(nextClass);
+					$(divId).removeClass(initialClass);
+				}
+				else {
+					$(divId).addClass(initialClass);
+					$(divId).removeClass(nextClass);
+				}
+			}
+
+			//set new cid or do nothing
+			function Set_Cookie( name, value, expires, path, domain, secure )
+			{
+				var today = new Date();
+				today.setTime( today.getTime() );
+					if ( expires )
+					{
+						expires = expires * 1000 * 60 * 60 * 24;
+					}
+				var expires_date = new Date( today.getTime() + (expires) );
+
+				document.cookie = name + "=" +escape( value ) +
+				( ( expires ) ? ";expires=" + expires_date.toGMTString() : "" ) +
+				( ( path ) ? ";path=" + path : "" ) +
+				( ( domain ) ? ";domain=" + domain : "" ) +
+				( ( secure ) ? ";secure" : "" );
+			}
+
+			function Get_Cookie( check_name ) {
+				var a_all_cookies = document.cookie.split( ';' );
+				var a_temp_cookie = '';
+				var cookie_name = '';
+				var cookie_value = '';
+				var b_cookie_found = false; // set boolean t/f default f
+
+				for ( i = 0; i < a_all_cookies.length; i++ )
+				{
+					// now we'll split apart each name=value pair
+					a_temp_cookie = a_all_cookies[i].split( '=' );
+
+
+					// and trim left/right whitespace while we're at it
+					cookie_name = a_temp_cookie[0].replace(/^\s+|\s+$/g, '');
+
+					// if the extracted name matches passed check_name
+					if ( cookie_name == check_name )
+					{
+						b_cookie_found = true;
+						// we need to handle case where cookie has no value but exists (no = sign, that is):
+						if ( a_temp_cookie.length > 1 )
+						{
+							cookie_value = unescape( a_temp_cookie[1].replace(/^\s+|\s+$/g, '') );
+						}
+						// note that in cases where cookie is initialized but no value, null is returned
+						return cookie_value;
+						break;
+					}
+					a_temp_cookie = null;
+					cookie_name = '';
+				}
+				if ( !b_cookie_found )
+				{
+					return null;
+				}
+			}
+
+			function gup( name )
+			{
+			  name = name.replace(/[\[]/,"\\\[").replace(/[\]]/,"\\\]");
+			  var regexS = "[\\?&]"+name+"=([^&#]*)";
+			  var regex = new RegExp( regexS );
+			  var results = regex.exec( window.location.href );
+			  if( results == null )
+			    return "";
+			  else
+			    return results[1];
+			}
+
+			 function sleep(delay)
+			 {
+			     var start = new Date().getTime();
+			     while (new Date().getTime() < start + delay);
+			 }
+
+				function gotoRegistration() {
+
+					var cidParam = gup( 'cid' );
+					var acParam = gup( 'ac' );
+					var param = "";
+					var cachedCid = Get_Cookie( 'cidPox' );
+
+					if(cidParam && acParam)
+					{
+						param="/register.do;jsessionid=0000&cid=,"+cachedCid+"&ac="+acParam;
+					}
+					else if(cidParam){
+						param="/register.do;jsessionid=0000&cid=,"+cachedCid+"&ac=";
+					}
+					else if(acParam){
+						if(Get_Cookie( 'cidPox' ) ){
+							param="/register.do;jsessionid=0000&cid=,"+cachedCid+"&ac="+acParam;
+						}
+						else{
+							param="/register.do;jsessionid=0000&cid=";
+						}
+					}
+					else{
+						if(Get_Cookie( 'cidPox' ) ){
+							param="/register.do;jsessionid=0000&cid=,"+cachedCid+"&ac=";
+						}
+						else{
+							param="/register.do;jsessionid=0000&cid=";
+						}
+					}
+					window.location = param;
+
+				}
+				</script>
+			
+		
+
+				
+			</head>
+
+			<body  >
+				
+			
+			<ul id="links"></ul>
+			<div class='container'>
+				
+					
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+    
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+
+
+
+
+
+
+
+
+                
+<div class='menu'>
+        <div class="theme_dd">
+            <div class="left" style="font:Bold 11px Arial; color:#74736c;padding:3px;width:42px;display:inline;">Theme:</div>
+            <div class="left" style="display:inline;position:absolute;top:4px;left:80px;"><a href="javascript:void(0);" id="theme_select" onClick="toggleDropdown('#theme_win','theme_expand','theme_collapse');"><img src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/theme_dropdown.gif" border="0"></a></div>
+            <div id="theme_win" class="theme_collapse" style="z-index:351;">
+                <span style="padding-bottom:14px;top:10px;position:relative;display:block;">K'thir Forest</span>
+                <p><a href="javascript:void(0);" onclick="setTheme('generic');window.location.reload();">Pox Nora</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('forglar_swamp');window.location.reload();">Forglar Swamp</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('forsaken_wastes');window.location.reload();">Forsaken Wastes</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('ironfist_stronghold');window.location.reload();">Ironfist Stronghold</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('kthir_forest');window.location.reload();">K'thir Forest</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('kanen');window.location.reload();">Kanen</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('leoss');window.location.reload();">Leoss</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('savage_tundra');window.location.reload();">Savage Tundra</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('shattered_peaks');window.location.reload();">Shattered Peaks</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('stitched');window.location.reload();">Stitched</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('sundered_lands');window.location.reload();">Sundered Lands</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('tortuns');window.location.reload();">Tortuns</a></p>
+                <p><a href="javascript:void(0);" onclick="setTheme('the_underdepths');window.location.reload();">Underdepths</a></p>
+            <span style="position:absolute;top:0px;left:0px;display:block;"><a href="javascript:void(0);" id="theme_select" onClick="toggleDropdown('#theme_win','theme_expand','theme_collapse');"><img src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/clear.gif" width="136" height="20" border="0"></a></span>
+                </div>
+        </div>
+        <br class="clear">
+        <div class="logo_home">
+            <a href="/;jsessionid=0000"><img src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/clear.gif" width="400" height="96" border="0"></a>
+        </div>
+        <br class="clear">
+        <div class="account_links">
+        
+            <div id="fbconnect" style="display:inline;"></div> &nbsp;&nbsp; <a href="/security/login.do;jsessionid=0000" id="login_gnav">Login</a> or <a href="/register.do;jsessionid=00000000000000000000000000000000" id="register_gnav">Register</a> &nbsp;&nbsp; <a href="javascript:void(0)" data-uv-lightbox="classic_widget" data-uv-mode="full" data-uv-primary-color="#5bb2d8" data-uv-link-color="#5bb2d8" data-uv-default-mode="support" data-uv-forum-id="238837">Help</a>
+        
+        
+        </div>
+        <br class="clear">
+        
+        <div style="position:absolute;top:38px;left:42px;display:inline;">
+            <a href="/security/login.do;jsessionid=0000"><img src="https://d2aao99y1mip6n.cloudfront.net/images/buttons/btn_playnow.gif" border="0" style="display:block;"/></a>
+        </div>
+        
+        <div class='menu_items'>
+            <!--[if IE 6]><iframe id="ddie6fix" style="visibility: visible; display: none; position: absolute; margin-top: 17px; z-index: 100;" frameborder="0"></iframe><![endif]-->
+            <ul id="jsddm">
+                <li><a href="/;jsessionid=0000">Home</a></li>
+                <li><a href="/info/features.do;jsessionid=0000">Game Info</a>
+                    <ul style="position: absolute; z-index: 200;">
+                        <li><a href="/download.do;jsessionid=0000">Download Game</a></li>
+                        <li><a href="/info/features.do;jsessionid=0000">Overview</a></li>
+                        <li><a href="/factions/viewfactionprofile.do;jsessionid=0000">Factions</a></li>
+                        <li><a href="/avatars/viewavatar.do;jsessionid=0000">Avatars</a></li>
+                        <li><a href="/info/publicdecks.do;jsessionid=0000">Public Decks</a></li>
+                        <li><a href="/info/gettingstarted.do;jsessionid=0000">Getting Started</a></li>
+                        <li><a href="/info/story.do;jsessionid=0000">The Pox Nora Story</a></li>
+                        
+                        
+                    </ul>
+                </li>
+                <li><a href="/info/media.do;jsessionid=0000">Media</a>
+                    <ul style="position: absolute; z-index: 200;">
+                        <li><a href="/info/media.do;jsessionid=0000#screenshots">Screenshots</a></li>
+                        <li><a href="/info/media.do;jsessionid=0000#wallpaper">Wallpaper</a></li>
+                    </ul>
+                </li>
+                <li><a href="/store/index.do;jsessionid=0000">Marketplace</a></li>
+                <li><a href="/runes/manager.do;jsessionid=0000">Rune Management</a>
+                    <ul style="position: absolute; z-index: 200;">
+                        <li><a href="/runes/manager.do?service=http://www.poxnora.com/security/;jsessionid=0000runes/manager.do">Rune Manager</a></li>
+                        <li><a href="/trader/listtrades.do?service=http://www.poxnora.com/security/;jsessionid=0000trader/listtrades.do">Rune Trader</a></li>
+                        <li><a href="/runes/forge.do;jsessionid=0000">Rune Forge</a></li>
+                        <li><a href="/runes/checklist.do;jsessionid=0000">Rune Checklist</a></li>
+                    </ul>
+                </li>
+                <li><a href="/rankings/front.do;jsessionid=0000?o=0&d=1">Rankings</a>
+                    <ul style="position: absolute; z-index: 200;">
+                        <li><a href="/rankings/front.do;jsessionid=0000?o=0&d=1">Solo Leaderboard</a></li>
+                        <li><a href="/rankings/team.do;jsessionid=0000?o=0&d=1">Team Leaderboard</a></li>
+                        <li><a href="/rankings/guilds.do;jsessionid=0000">Guilds</a></li>
+                        <li><a href="/info/drumsofwar.do;jsessionid=0000">Drums of War</a></li>
+                        <li><a href="/rankings/searchrankings.do;jsessionid=0000">Search for Player</a></li>
+                    </ul>
+                </li>
+                <li><a href="http://forums.poxnora.com/">Forums</a></li>
+            </ul>
+        </div>
+    </div>
+    
+
+				
+
+				
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+    
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+
+
+
+
+	
+		<div class='main_top_sub'></div>
+		<div class='main_body_sub'>
+		<div class='left_shoulder'>
+			<img src="https://d2aao99y1mip6n.cloudfront.net/_themes/kthir_forest/topcap_left.gif" style='display:block;'>
+		</div>
+		<div class='right_shoulder'>
+			<img src="https://d2aao99y1mip6n.cloudfront.net/_themes/kthir_forest/topcap_right.gif" style='display:block;'>
+		</div>
+		<div class='wide_content'>
+	
+	
+
+
+			
+
+                
+
+				
+    <script type="text/javascript" src="https://d2aao99y1mip6n.cloudfront.net/js/jquery.simplemodal.1.4.4.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            $("#transition-link").on("click", function(e) {
+                e.preventDefault();
+
+                $("#transition-modal").modal({
+                    opacity: 60,
+                    overlayCss: { backgroundColor: "#000000" },
+                    close: true,
+                    overlayClose: true,
+                    zIndex: 9999
+                });
+            });
+        });
+    </script>
+
+    <h1 class="content_h1">Login</h1>
+
+    <form name="loginForm" method="post" action="/security/dologin.do;jsessionid=0000"><div><input type="hidden" name="org.apache.struts.taglib.html.TOKEN" value="fixture-token"></div>
+        
+
+        <label>
+            Username
+            <span class="small">Enter username</span>
+        </label>
+        <input type="text" name="username" size="30" value="" id="username"><br/>
+
+        <label>
+            Password
+            <span class="small">Enter password</span>
+        </label>
+        <input type="password" name="password" size="30" value="" id="password"><br/>
+
+        <div class="checkbox">
+            <input type="checkbox" name="rememberMe" value="on" id="remember-me"><label for="remember-me" style="text-align: left;"><span style="padding-left: 10px;">Remember me?</span></label><br/>
+        </div>
+
+        <button type="submit">Login</button>
+
+        <div style="margin: 20px 0 10px 0">
+            Did you forget your <a href="/account/forgotusername.do;jsessionid=0000">username</a> or <a href="/security/resend.do;jsessionid=00000000000000000000000000000000">password</a>?
+        </div>
+
+        <div id="subRegister">
+            <a href="/register.do;jsessionid=0000">Click here to register for an account!</a>
+        </div>
+
+        <div style="margin-top: 10px;">
+            If you haven't played Pox Nora in a while and you can't login, you may want to check out the information <a id="transition-link" href="#">here</a>.
+        </div>
+    </form>
+<script type="text/javascript" language="JavaScript">
+  <!--
+  var focusControl = document.forms["loginForm"].elements["username"];
+
+  if (focusControl != null && focusControl.type != "hidden" && !focusControl.disabled && focusControl.style.display != "none") {
+     focusControl.focus();
+  }
+  // -->
+</script>
+
+
+    <div id="transition-modal" style="font: normal 14px Arial;">
+        <a href="javascript:void(0);" class="simplemodal-close" id="close-btn"><img src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/btn_closewindow.gif" border="0"/></a>
+
+        <h1 class="content_h1" style="margin-top: 10px; padding-bottom: 10px;">Account Transition</h1>
+
+        <div style="margin: 20px;">
+            <p>As of March 7th, 2014, Desert Owl Games assumed ownership of Pox Nora. If your account was created prior to this date, it will need to be migrated/recovered. Please contact customer support at <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e695939696899492a682839583949289918a81878b8395c885898b">[email&#160;protected]</a> or by clicking Help on poxnora.com.</p>
+
+            <p>We look forward to seeing you on the battlefield!</p>
+        </div>
+    </div>
+
+
+			
+			
+				
+
+
+
+
+
+
+
+
+
+	
+		
+			</div>
+			<br class="clear">
+			
+			<br class="clear">
+			<div style="height:252px;"></div>
+			<br class="clear">
+			</div>
+			<div class='main_bot_sub'>
+			<div style="position:absolute;top:-190px;left:220px;">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+    
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+
+
+
+
+	<div class="phat_footer">
+	
+		<div class="left"><h2>Game Info</h2><br/>
+			<a href="/info/features.do;jsessionid=0000">Overview</a><br>
+			<a href="/info/media.do;jsessionid=0000">Media</a><br>
+			<a href="/factions/viewfactionprofile.do;jsessionid=0000">Factions</a><br>
+			<a href="/avatars/viewavatar.do;jsessionid=0000">Avatars</a><br>
+			<a href="/info/gettingstarted.do;jsessionid=0000?i=1">Getting Started</a><br>
+			<a href="/info/story.do;jsessionid=0000">The Pox Nora Story</a><br>
+			<a href="/info/listfaqs.do;jsessionid=0000">FAQs</a><br>
+		</div>
+		
+		<div class="left">
+			<img src="/_themes/global/footer_divider.gif;jsessionid=0000" width="2" height="195">
+		</div>
+						
+		<div class="left"><h2>Community</h2><br/>
+			<a href="http://forums.poxnora.com/">Forums</a><br>
+			<a href="/rankings/front.do;jsessionid=0000">Leaderboard</a><br>
+			<a href="/rankings/guilds.do;jsessionid=0000">Guild Rankings</a><br>
+			<a href="/info/drumsofwar.do;jsessionid=0000">Drums of War</a>
+		</div>
+		
+		<div class="left">
+			<img src="/_themes/global/footer_divider.gif;jsessionid=0000" width="2" height="195">
+		</div>
+
+		<div class="left"><h2>Marketplace</h2><br/>
+			<a href="/store/index.do;jsessionid=0000">Buy Packs</a><br>
+			<a href="/store/index.do;jsessionid=0000">Avatars</a><br>
+			<a href="/store/index.do;jsessionid=0000">Campaigns</a><br>
+		</div>
+		
+		<div class="left">
+			<img src="/_themes/global/footer_divider.gif;jsessionid=0000" width="2" height="195">
+		</div>
+		
+		
+		<div class="left"><h2>My Account</h2><br/>
+			<a href="/security/login.do;jsessionid=0000" id="login_footer">Login</a><br>
+			<a href="/register.do;jsessionid=0000" id="register_footer">Register</a><br>
+            <a href="javascript:void(0)" data-uv-lightbox="classic_widget" data-uv-mode="full" data-uv-primary-color="#5bb2d8" data-uv-link-color="#5bb2d8" data-uv-default-mode="support" data-uv-forum-id="238837">Help</a>
+		</div>
+		
+	
+	</div>
+		</div>
+			</div>
+		
+		
+	
+
+	<div class='footer'></div>
+	
+	<div class='legal'>
+		<a href="/info/refund.do;jsessionid=0000">Refund Policy</a> &nbsp; | &nbsp; <a href="/info/privacy.do;jsessionid=00000000000000000000000000000000">Privacy Policy</a> &nbsp; | &nbsp; <a href="/info/terms.do;jsessionid=00000000000000000000000000000000">Terms of Service</a> &nbsp; | &nbsp; <a href="/info/codeofconduct.do">Code of Conduct</a>
+	</div>
+
+	<div style="padding: 10px 0 40px 0;">
+		<img src="https://d2aao99y1mip6n.cloudfront.net/images/poxnora_esrb.jpg" style="margin: 0 auto;"/>
+	</div>
+				</div>
+			
+
+            <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="text/javascript">
+                var _gaq = _gaq || [];
+                _gaq.push(['_setAccount', 'UA-48163720-1']);
+                _gaq.push(['_trackPageview']);
+
+                (function() {
+                    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+                    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+                    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+                })();
+            </script>
+
+            
+	            <!-- UserVoice JavaScript SDK (only needed once on a page) -->
+	            <script>(function(){var uv=document.createElement('script');uv.type='text/javascript';uv.async=true;uv.src='//widget.uservoice.com/CFgjZs7MxX8EQoGBgZWTeA.js';var s=document.getElementsByTagName('script')[0];s.parentNode.insertBefore(uv,s)})()</script>
+
+	            <!-- A tab to launch the Classic Widget -->
+	            <script>
+	                UserVoice = window.UserVoice || [];
+	                UserVoice.push(['showTab', 'classic_widget', {
+	                    mode: 'full',
+	                    primary_color: '#5bb2d8',
+	                    link_color: '#5bb2d8',
+	                    default_mode: 'support',
+	                    forum_id: 238837,
+	                    tab_label: 'Feedback & Support',
+	                    tab_color: '#5bb2d8',
+	                    tab_position: 'middle-left',
+	                    tab_inverted: false
+	                }]);
+	            </script>
+	        
+
+	        <div id="confirm-modal">
+	        	<div style="padding-top: 30px;">
+		        	<a href="javascript:void(0);" class="simplemodal-close" id="close-btn"><img src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/btn_closewindow.gif" border="0"/></a>
+		        	<h1>Confirm</h1>
+		        	<p class="confirm-message"></p>
+		        	<a href="#" class="simplemodal-close fancy-btn"><span>No</span></a>
+		        	<a href="#" class="yes fancy-btn"><span>Yes</span></a>
+		        </div>
+	        </div>
+            <div id="okay-modal">
+	        	<div style="padding-top: 30px;">
+		        	<a href="javascript:void(0);" class="simplemodal-close" id="close-btn"><img src="https://d2aao99y1mip6n.cloudfront.net/_themes/global/btn_closewindow.gif" border="0"/></a>
+		        	<h1>Okay</h1>
+		        	<p class="okay-message"></p>
+		        	<a href="#" class="simplemodal-close fancy-btn"><span>Okay</span></a>
+		        </div>
+	        </div>
+			</body>
+		</html>

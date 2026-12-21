@@ -1,0 +1,30 @@
+.logopts { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.logcard .filters { margin-bottom: 10px; }
+.logcard .filters button { padding: 4px 10px; font-size: 13px; }
+.log { font-size: 14px; }
+.log .turn h3 { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; margin: 0; padding: 9px 8px; background: var(--surface); border-bottom: 1px solid var(--axis); font-size: 14px; }
+.focus ~ #panel .log .turn h3 { top: 46px; }
+.log .turn h3 small { margin-left: auto; color: var(--ink-2); font-weight: 400; font-variant-numeric: tabular-nums; }
+.log .turn { margin-bottom: 14px; }
+.line { border-bottom: 1px solid var(--grid); }
+div.line, .line > summary { display: grid; grid-template-columns: minmax(120px, 190px) 1fr 48px; gap: 4px 12px; align-items: baseline; padding: 6px 8px; }
+.line > summary { cursor: pointer; list-style: none; }
+.line > summary::-webkit-details-marker { display: none; }
+.line > summary:hover, .line[open] > summary { background: var(--series-wash); }
+.line > summary:focus-visible { outline: 2px solid var(--series); outline-offset: -2px; }
+.actor { display: flex; align-items: baseline; font-weight: 600; min-width: 0; }
+.what { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; min-width: 0; }
+.cost { text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.raw { margin: 0; padding: 6px 8px 10px 34px; color: var(--ink-2); font-size: 13px; }
+.raw.whole { padding: 8px 8px 8px 26px; color: var(--ink); }
+.raw li { padding: 1px 0; }
+.stepper { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
+.stepper input { flex: 1; padding: 0; accent-color: var(--series); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 8px 0 12px; }
+.fact b { display: block; font-size: 19px; font-weight: 600; }
+.fact span { color: var(--ink-2); font-size: 12px; }
+.three { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin-top: 14px; }
+.three .bar-row .name { white-space: normal; }
+.three h3 { margin: 0 0 8px; font-size: 14px; }
+.livecard { display: flex; gap: 14px; align-items: center; }
+@media (max-width: 620px) { div.line, .line > summary { grid-template-columns: 1fr auto; } .what { grid-column: 1 / -1; grid-row: 2; } }

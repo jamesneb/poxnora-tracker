@@ -1,0 +1,62 @@
+Pox Nora Tracker
+================
+
+Records your Pox Nora matches while you play and shows them in your web browser:
+a live view of the match, both players' nora (yours exactly, your opponent's worked out
+from everything they play), the board, and statistics on every match you have recorded.
+
+It runs only on your computer. Nothing is sent anywhere.
+
+
+Installing
+----------
+
+1. Double-click "Pox-Nora-Tracker-Setup.exe", the file you downloaded.
+2. Windows may show a blue box saying it protected your PC, because the program is new and
+   not from a known publisher. Click "More info", then "Run anyway".
+3. Click Next, then Install, then Finish. Leave "Start Pox Nora Tracker now" ticked.
+
+That is all: everything it needs is installed with it. It needs no administrator password.
+
+
+First start
+-----------
+
+The tracker asks two things:
+
+1. Your Pox Nora player name, the name other players see in a match.
+2. Windows asks "Do you want to allow this app to make changes to your device?" for
+   "Windows PowerShell". Click Yes. The tracker reads the game's network traffic to see each
+   move, and Windows only allows that with your permission. It asks each time the tracker starts.
+
+Your browser then opens the live match page. Start Pox Nora and play as usual.
+
+
+Every day
+---------
+
+- Before you play, start "Pox Nora Tracker" from the Start menu or the desktop.
+- Starting it again while it runs just opens its page.
+- To stop it, choose "Stop Pox Nora Tracker" in the Start menu.
+- The page is at http://localhost:3000/m/live while the tracker runs.
+
+
+Where things are kept
+---------------------
+
+Your recorded matches, your settings and a log of what the tracker has been doing are all in one
+folder. To open it, press the Windows key and R together, paste the line below, and press Enter:
+
+   %LOCALAPPDATA%\Pox Nora Tracker
+
+To change the player name, delete the file "settings.json" in that folder and start the tracker
+again. If something goes wrong, "tracker.log" in that folder says what happened.
+
+To remove the tracker, open Settings > Apps, find "Pox Nora Tracker" and choose Uninstall.
+Delete the folder above to remove your recorded matches too.
+
+
+Needs
+-----
+
+Windows 10 or 11. Nothing else to install.
