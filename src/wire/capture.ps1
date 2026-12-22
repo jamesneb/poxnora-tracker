@@ -5,6 +5,15 @@
 param([int]$Back, [string]$Token, [int]$GamePort)
 $ErrorActionPreference = 'Stop'
 
+# Windows Firewall drops incoming packets before a raw socket sees them unless the program may receive them.
+# This rule lets only this PowerShell take TCP from the game port, and is removed when the helper stops; a rule
+# left by a crash is replaced on the next start.
+$rule = 'Pox Nora Tracker'
+Remove-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue
+try {
+  New-NetFirewallRule -DisplayName $rule -Direction Inbound -Action Allow -Profile Any -Program (Get-Process -Id $PID).Path -Protocol TCP -RemotePort $GamePort | Out-Null
+} catch { }
+
 $client = [Net.Sockets.TcpClient]::new('127.0.0.1', $Back)
 $out = $client.GetStream()
 $greeting = [Text.Encoding]::ASCII.GetBytes("$Token`n")
@@ -77,4 +86,5 @@ try {
 } finally {
   foreach ($s in @($sockets.Values)) { $s.Close() }
   $client.Close()
+  Remove-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue
 }

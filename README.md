@@ -53,7 +53,10 @@ computer, so this covers matches played there, from the day you start using it:
   once it is over. On a Mac it uses `tcpdump`, which needs read access to `/dev/bpf*`; the Mac app asks for the password
   once per restart to grant it, and Wireshark's ChmodBPF works too. On Windows a small PowerShell helper,
   `src/wire/capture.ps1`, reads a raw socket as administrator, so Windows asks to allow it each time the recorder starts;
-  it writes the same capture format tcpdump does. The recorder must be running when the match starts. Of an opponent's
+  it writes the same capture format tcpdump does. Windows Firewall hides incoming packets from a raw socket, so while it
+  runs the helper adds an inbound rule named "Pox Nora Tracker" that lets only itself receive TCP from the game port, and
+  removes the rule when it stops. Another firewall or antivirus may need the same exception. The live page says
+  "Waiting for the game" until something from the game server has arrived. The recorder must be running when the match starts. Of an opponent's
   battlegroup it knows only the runes they revealed. Matches you watch are recorded too, and then that goes for both sides.
   Rune names come from the game's own files, found through Steam's list of library folders on any drive.
 - **Your deck's name**, from the game's log, which keeps the current launch and the one before. This works for Quickmatch

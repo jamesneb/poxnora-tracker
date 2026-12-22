@@ -44,7 +44,7 @@ export const WorkerHealthSchema = z.object({
 });
 export type WorkerHealth = z.infer<typeof WorkerHealthSchema>;
 
-export const RecorderStatusSchema = z.object({ state: z.enum(["listening", "joined-late", "cannot-listen"]), detail: z.string() });
+export const RecorderStatusSchema = z.object({ state: z.enum(["waiting", "listening", "joined-late", "cannot-listen"]), detail: z.string() });
 export type RecorderStatus = z.infer<typeof RecorderStatusSchema>;
 
 /** One row of the site's solo leaderboard. `wins` and `losses` are career totals; `rating` is null during placement. */

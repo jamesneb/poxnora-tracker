@@ -59,7 +59,7 @@ test("a match is followed live, survives a server restart, and is kept when it e
   app.close();
 });
 
-test("the live page knows whether the recorder is off, ready, late or unable to listen", async () => {
+test("the live page knows whether the recorder is off, waiting for the game, ready, late or unable to listen", async () => {
   const { app, base } = await start(await mkdtemp(join(tmpdir(), "pox-recorder-")));
   const api = createServerApi(base, token);
   const status = createRecorderStatus();
@@ -69,7 +69,9 @@ test("the live page knows whether the recorder is off, ready, late or unable to 
   };
   assert.equal((await get(base, "/api/matches/live")).recorder.state, "off");
   assert.equal(await shown(), "cannot-listen");
-  status.heard("listening on en0", true);
+  status.heard("started on en0, but nothing has arrived from the Pox Nora server yet", "waiting");
+  assert.equal(await shown(), "waiting");
+  status.heard("listening on en0", "listening");
   assert.equal(await shown(), "listening");
 
   const late = createMatchReader(() => words);

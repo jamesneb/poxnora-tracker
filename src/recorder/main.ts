@@ -47,7 +47,7 @@ listenForMatches((m) => {
   const reading = readMatch(frame);
   if (reading) feed.add(reading);
   status.saw(frame, reading !== null);
-}, (line, listening) => {
-  status.heard(line, listening);
+}, (line, hearing) => {
+  status.heard(line, hearing);
   log(line);
 });
