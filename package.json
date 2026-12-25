@@ -14,7 +14,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "Unlicense",
   "type": "module",
   "dependencies": {
     "neverthrow": "^8.2.0",

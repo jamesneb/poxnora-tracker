@@ -105,3 +105,7 @@ match, an enemy's steps in stealth are left out; they appear once it ends. Match
 - Data is in `data/players`, one file per player, with hourly readings in `data/players/leaderboard`.
 
 `npm test` runs the tests and `npm run check` checks the types.
+
+## License
+
+Public domain, under the [Unlicense](LICENSE): anyone may copy, change, use or share it for any purpose.
