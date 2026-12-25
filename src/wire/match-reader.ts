@@ -34,7 +34,7 @@ function readers(p: Playing, words: GameText, actions: Action[]): Record<number,
       return [{
         k: "deploy", unit, kind: card.kind, name: card.name, code: card.code, owner: text(f, 1), row: int(f, 4), col: int(f, 5),
         summoned: p.started && !costs.deployed.has(unit), cost: Math.max(0, s.cost ?? 0), hp: s.hp ?? 0, ap: s.ap ?? 0, maxAp: s.maxAp ?? 0,
-        speed: s.speed ?? 0, damage: s.damage ?? 0, range: s.range ?? 0,
+        speed: s.speed ?? 0, damage: s.damage ?? 0, range: s.range ?? 0, defense: s.defense ?? 0, minRange: s.minRange ?? 0,
       }];
     },
     16: (f) => {
