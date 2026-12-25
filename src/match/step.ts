@@ -32,12 +32,13 @@ function gainAp(s: Scene, u: Unit, by: number) {
   u.cappedOn ??= s.turn;
 }
 
+/** The server gives the AP limit once, at deploy, as speed + 4. A later change of speed moves the limit too, without its own maxAp change. */
 export function applyStat(s: Scene, e: EventOf<"stat">) {
   const u = s.state.units.get(e.unit);
   if (!u) return;
   if (!e.now) {
+    if (e.stat === "speed" || e.stat === "maxAp") u.maxAp += e.by;
     if (e.stat === "speed") u.speed += e.by;
-    if (e.stat === "maxAp") u.maxAp += e.by;
     if (e.stat === "hp") u.maxHp += e.by;
     return;
   }
