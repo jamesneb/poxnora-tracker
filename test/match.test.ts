@@ -33,6 +33,20 @@ test("nobody spends AP they do not have, and what is left adds up", () => {
   for (const u of match.units.filter((x) => x.kind === "champion")) assert.ok(u.ap >= u.gained - u.moved - u.attacked - u.ability - u.drained, u.name);
 });
 
+test("a deployed unit carries its card's defense and minimum range", () => {
+  const card = (name: string) => file.events.find((e) => e.k === "deploy" && e.name === name);
+  const pick = (name: string) => { const e = card(name); return e?.k === "deploy" ? [e.defense, e.minRange, e.range] : null; };
+  assert.deepEqual(pick("Faeguard Nullbeast"), [2, 1, 1]);
+  assert.deepEqual(pick("Moga Slinger"), [0, 5, 6]);
+});
+
+test("a champion's AP limit follows its speed", () => {
+  const inspector = named("Aurora Inspector");
+  assert.deepEqual([inspector.speed, inspector.maxAp], [7, 11]);
+  const sped = file.events.filter((e) => e.k === "stat" && !e.now && e.stat === "maxAp").map((e) => (e.k === "stat" ? e.unit : -1));
+  for (const u of match.units.filter((x) => x.kind === "champion" && !sped.includes(x.id))) assert.equal(u.maxAp, u.speed + 4, `${u.name} #${u.id}`);
+});
+
 test("the nora bank never goes below zero, and income minus spending is what is left", () => {
   for (const t of match.turns) assert.ok(t.bankStart >= 0 && t.bankEnd >= 0);
   const income = match.income.reduce((n, i) => n + i.amount, 0);

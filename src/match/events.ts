@@ -18,7 +18,7 @@ export const EventSchema = z.discriminatedUnion("k", [
   event("turn", { team: Id }),
   event("deploy", {
     unit: Id, kind: z.enum(KINDS), name: Text, code: Text, owner: Text, row: Id, col: Id, summoned: z.boolean(),
-    cost: Id, hp: Id, ap: Id, maxAp: Id, speed: Id, damage: Id, range: Id,
+    cost: Id, hp: Id, ap: Id, maxAp: Id, speed: Id, damage: Id, range: Id, defense: Id.optional(), minRange: Id.optional(),
   }),
   event("move", { unit: Id, from: z.tuple([Id, Id]), to: z.tuple([Id, Id]), walked: z.boolean() }),
   event("gain", { unit: Id, ability: Text, mode: z.enum(MODES) }),
