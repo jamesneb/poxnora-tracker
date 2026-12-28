@@ -28,6 +28,7 @@ export const EventSchema = z.discriminatedUnion("k", [
   event("place", { effect: Id, name: Text, owner: Text, row: Id, col: Id, size: Id, radius: Id, turns: Id, good: z.boolean() }),
   event("unplace", { effect: Id }),
   event("gap", {}),
+  event("map", { name: Text }),
   event("stat", { unit: Id, stat: z.enum(STATS), by: Id, now: z.boolean() }),
   event("nora", { by: Id, from: Id }),
   event("dock", { rune: Id, kind: z.enum(RUNE_KINDS), name: Text, cost: Id, status: Id }),
