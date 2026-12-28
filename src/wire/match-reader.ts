@@ -19,7 +19,8 @@ function readers(p: Playing, words: GameText, actions: Action[]): Record<number,
   const cast = new Set<number>();
   const quiet = (learn: (f: Fields) => void) => (f: Fields) => (learn(f), []);
   const stat = (now: boolean) => (f: Fields) => statsIn(f, 2).map(([name, by]): Bare => ({ k: "stat", unit: int(f, 1), stat: name, by, now }));
-  const gain = (f: Fields) => cards.grant(f).map((a): Bare => ({ k: "gain", unit: int(f, 1), ability: a.name, mode: a.mode }));
+  const ranked = (rank: number) => (rank ? { rank } : {});
+  const gain = (f: Fields) => cards.grant(f).map((a): Bare => ({ k: "gain", unit: int(f, 1), ability: a.name, mode: a.mode, ...ranked(a.rank) }));
 
   return {
     3: quiet(cards.docked), 4: quiet(cards.unit), 5: quiet(cards.spell), 6: quiet(cards.equipment), 7: quiet(cards.ability),
@@ -34,7 +35,7 @@ function readers(p: Playing, words: GameText, actions: Action[]): Record<number,
       return [{
         k: "deploy", unit, kind: card.kind, name: card.name, code: card.code, owner: text(f, 1), row: int(f, 4), col: int(f, 5),
         summoned: p.started && !costs.deployed.has(unit), cost: Math.max(0, s.cost ?? 0), hp: s.hp ?? 0, ap: s.ap ?? 0, maxAp: s.maxAp ?? 0,
-        speed: s.speed ?? 0, damage: s.damage ?? 0, range: s.range ?? 0, defense: s.defense ?? 0, minRange: s.minRange ?? 0,
+        speed: s.speed ?? 0, damage: s.damage ?? 0, range: s.range ?? 0, defense: s.defense ?? 0, minRange: s.minRange ?? 0, ...(card.size ? { size: card.size } : {}),
       }];
     },
     16: (f) => {
@@ -44,9 +45,13 @@ function readers(p: Playing, words: GameText, actions: Action[]): Record<number,
       return [{ k: "spell", owner: text(f, 1), name: cards.card(int(f, 2))?.name ?? "Unknown spell", rune, cost: costs.runes.get(rune) ?? [...costs.runes.values()][0] ?? 0, row: int(f, 3), col: int(f, 4) }];
     },
     20: (f) => [{ k: "move", unit: int(f, 2), from: [int(f, 3), int(f, 4)], to: [int(f, 5), int(f, 6)], walked: int(f, 1) === 1 }],
-    21: (f) => { const a = cards.abilityOf(int(f, 2)); return [{ k: "use", unit: int(f, 1), ability: a.name, mode: a.mode, status: int(f, 5), row: int(f, 3), col: int(f, 4) }]; },
+    13: (f) => [{ k: "ground", row: int(f, 1), col: int(f, 2), flags: int(f, 3) }],
+    19: (f) => [{ k: "lose", unit: int(f, 1), abilities: ints(f, 2).map((i) => cards.abilityOf(i).name) }],
+    21: (f) => { const a = cards.abilityOf(int(f, 2)); return [{ k: "use", unit: int(f, 1), ability: a.name, mode: a.mode, status: int(f, 5), row: int(f, 3), col: int(f, 4), ...ranked(a.rank) }]; },
     23: (f) => [{ k: "effect", unit: int(f, 3), effect: int(f, 5), name: words.word(text(f, 1)), good: int(f, 6) === 1, category: int(f, 8), turns: int(f, 7) }],
     26: (f) => [{ k: "uneffect", unit: int(f, 1), effect: int(f, 2) }],
+    27: (f) => [{ k: "unplace", effect: int(f, 2) }],
+    28: (f) => [{ k: "place", effect: int(f, 10), name: words.word(nested(f, 2).map((n) => text(n, 1))[0] ?? ""), owner: text(f, 3), row: int(f, 5), col: int(f, 6), size: int(f, 7), radius: int(f, 8), turns: int(f, 12), good: int(f, 11) === 1 }],
     29: (f) => linesIn(f, words).flatMap((l): Bare[] => {
       const equip = l.key === "equipment.equip" ? costs.equips.shift() : undefined;
       return equip ? [{ k: "equip", ...equip }, l] : [l];
@@ -63,8 +68,10 @@ function readers(p: Playing, words: GameText, actions: Action[]): Record<number,
 
 export function createMatchReader(words: () => GameText) {
   let playing: Playing | null = null;
+  let missed = false;
 
-  return ({ at, type, body }: Frame): Reading | null => {
+  return ({ at, type, body, lost }: Frame): Reading | null => {
+    missed ||= Boolean(lost);
     if (type !== GAME_ACTIONS) return null;
     const actions = actionsIn(body);
     const arriving = actions.filter((a) => a.kind === PLAYER).map(({ fields }) => [int(fields, 4), text(fields, 1)] as const);
@@ -79,7 +86,9 @@ export function createMatchReader(words: () => GameText) {
     const read = readers(p, words(), actions);
     const stamp = { at: Math.round(at), g: p.group++ };
     const found = actions.flatMap(({ kind, fields }) => read[kind]?.(fields) ?? []);
-    const events = [...(back ? [{ k: "rejoin" } as const] : []), ...found].map((e) => ({ ...e, ...stamp }) as MatchEvent);
+    const gap = missed && p.started;
+    missed = false;
+    const events = [...(gap ? [{ k: "gap" } as const] : []), ...(back ? [{ k: "rejoin" } as const] : []), ...found].map((e) => ({ ...e, ...stamp }) as MatchEvent);
     const over = actions.some((a) => a.kind === DEFEAT);
     if (over) playing = null;
     return events.length || over ? { id: p.id, events, over } : null;

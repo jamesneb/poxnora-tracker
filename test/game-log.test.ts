@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { okAsync, errAsync } from "neverthrow";
 import { createGameWatcher, parseGameLog } from "../src/worker/game-log.ts";
 import type { LoggedGame } from "../src/domain.ts";
+import type { MatchEvent } from "../src/match/events.ts";
+import { createMapNoter, mapInLog } from "../src/wire/game-map.ts";
 
 const launchedAt = Date.parse("2026-12-15T06:00:00Z");
 const text = [
@@ -32,4 +34,22 @@ test("the watcher sends only when the games change, and tries again after a fail
   up = true;
   assert.deepEqual([(await watch())._unsafeUnwrap(), (await watch())._unsafeUnwrap()], [1, 0]);
   assert.deepEqual(sent, [1]);
+});
+
+test("a match names the map the client loaded for it, never one from an earlier game", () => {
+  const lines = ["Loading Scene Game:GameScene started @ 1", "Loading map kthir/kthir_ladder", "Loading Scene Lobby:LobbySceneV3 started @ 9"];
+  assert.equal(mapInLog(lines.slice(0, 2).join("\n")), "kthir/kthir_ladder");
+  assert.equal(mapInLog(lines.join("\r\n")), null);
+  assert.equal(mapInLog([...lines, "Loading Scene Game:GameScene started @ 12", "Loading map tangle/tangle"].join("\n")), "tangle/tangle");
+});
+
+test("the map goes in once, before the match's events, as soon as the log has it", () => {
+  let log = "Loading Scene Lobby:LobbySceneV3 started @ 1";
+  const note = createMapNoter(() => log);
+  const reading = (at: number) => ({ id: "m", over: false, events: [{ k: "start", at, g: 0 } as MatchEvent] });
+  assert.deepEqual(note(reading(0)).events.map((e) => e.k), ["start"]);
+  log += "\nLoading Scene Game:GameScene started @ 2\nLoading map tangle/tangle";
+  assert.deepEqual(note(reading(500)).events.map((e) => e.k), ["start"]);
+  assert.deepEqual(note(reading(1500)).events, [{ k: "map", at: 1500, g: 0, name: "tangle/tangle" }, { k: "start", at: 1500, g: 0 }]);
+  assert.deepEqual(note(reading(5000)).events.map((e) => e.k), ["start"]);
 });

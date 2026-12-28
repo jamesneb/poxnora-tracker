@@ -1,4 +1,5 @@
 import type { SeenMatch } from "../domain.ts";
+import { createMapNoter } from "../wire/game-map.ts";
 import { gameText, readGameText } from "../wire/game-text.ts";
 import { listenForMatches } from "../wire/listener.ts";
 import { createMatchReader } from "../wire/match-reader.ts";
@@ -28,6 +29,7 @@ const status = createRecorderStatus();
 let words = gameText("");
 const refreshWords = () => readGameText().match((w) => { words = w; }, log);
 const readMatch = createMatchReader(() => words);
+const withMap = createMapNoter();
 
 let trouble = "";
 const complain = (e: string) => { if (e !== trouble) log(e); trouble = e; };
@@ -45,7 +47,7 @@ listenForMatches((m) => {
   readRuneNames().match((names) => seen.add(withRuneNames(m, names)), (e) => { log(e); seen.add(m); });
 }, (frame) => {
   const reading = readMatch(frame);
-  if (reading) feed.add(reading);
+  if (reading) feed.add(withMap(reading));
   status.saw(frame, reading !== null);
 }, (line, hearing) => {
   status.heard(line, hearing);

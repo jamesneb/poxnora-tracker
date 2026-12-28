@@ -4,6 +4,8 @@ import { errAsync, okAsync, ResultAsync } from "neverthrow";
 import type { Capture, Trouble } from "./capture.ts";
 
 const CHECK_NETWORK_MS = 30_000;
+/** What the kernel holds for tcpdump while the tracker is busy. The default is small enough that a burst of game messages overflows it, and those are never sent again. */
+const KERNEL_BUFFER_KB = 32 * 1024;
 const run = promisify(execFile);
 
 /** Which network connection leads to the game server: Wi-Fi, a cable or a VPN. */
@@ -16,7 +18,7 @@ const networkInUse = (host: string): ResultAsync<string | null, string> =>
  * switches to another connection, so the next capture follows the game there.
  */
 function start(host: string, port: number, network: string): Capture {
-  const dump = spawn("/usr/sbin/tcpdump", ["-i", network, "-p", "-s", "0", "-U", "-w", "-", `tcp src port ${port}`], { stdio: ["ignore", "pipe", "pipe"] });
+  const dump = spawn("/usr/sbin/tcpdump", ["-i", network, "-p", "-B", String(KERNEL_BUFFER_KB), "-s", "0", "-U", "-w", "-", `tcp src port ${port}`], { stdio: ["ignore", "pipe", "pipe"] });
   let complaint = "";
   dump.stderr.on("data", (b: Buffer) => { complaint = (complaint + b).slice(-400); });
   dump.on("error", (e) => { complaint = e.message; });
