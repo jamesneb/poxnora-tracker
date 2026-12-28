@@ -104,6 +104,11 @@ test("an enemy's steps in stealth stay hidden until the match is over", () => {
   assert.equal(replay(live).units[0].steps, 3);
 });
 
+test("every deployed unit carries the size the server gave it", () => {
+  const sizes = new Map(file.events.flatMap((e) => (e.k === "deploy" ? [[e.name, e.size] as const] : [])));
+  assert.deepEqual(["Cyclops Mauler", "Moga Assault Team", "Shrine", "Moga Scout", "Archery Bale"].map((n) => sizes.get(n)), [2, 2, 2, 1, 1]);
+});
+
 test("abilities keep the rank the server gave them, and lost abilities are recorded", () => {
   const ranked = file.events.filter((e) => (e.k === "gain" || e.k === "use") && e.rank);
   assert.ok(ranked.length > 100, `${ranked.length} ranked`);

@@ -3,7 +3,7 @@ import type { GameText } from "./game-text.ts";
 import { all, int, readFields, text, type Fields } from "./protobuf.ts";
 
 type Stat = (typeof STATS)[number];
-export type Card = { name: string; code: string; owner: string; kind: (typeof KINDS)[number] | "spell" | "equipment"; stats: Partial<Record<Stat, number>> };
+export type Card = { name: string; code: string; owner: string; kind: (typeof KINDS)[number] | "spell" | "equipment"; stats: Partial<Record<Stat, number>>; size: number };
 /** `rank` is the number the game shows after the name, as in Evasive 2; 0 when it has none. */
 export type Ability = { name: string; mode: (typeof MODES)[number]; rank: number };
 export type Dock = { kind: (typeof RUNE_KINDS)[number]; name: string; cost: number; status: number };
@@ -24,11 +24,11 @@ export function createCards(words: GameText) {
   const instances = new Map<number, number>();
   const dock = new Map<number, Dock>();
 
-  const describe = (f: Fields, kind: Card["kind"], stats: Card["stats"] = {}) =>
-    void cards.set(int(f, 2), { owner: text(f, 1), code: text(f, 3), name: words.word(text(f, 3)), kind, stats });
+  const describe = (f: Fields, kind: Card["kind"], stats: Card["stats"] = {}, size = 0) =>
+    void cards.set(int(f, 2), { owner: text(f, 1), code: text(f, 3), name: words.word(text(f, 3)), kind, stats, size });
 
   return {
-    unit: (f: Fields) => describe(f, UNIT_KINDS[int(f, 7)] ?? "relic", Object.fromEntries(statsIn(f, 8))),
+    unit: (f: Fields) => describe(f, UNIT_KINDS[int(f, 7)] ?? "relic", Object.fromEntries(statsIn(f, 8)), int(f, 11)),
     spell: (f: Fields) => describe(f, "spell"),
     equipment: (f: Fields) => describe(f, "equipment"),
     ability: (f: Fields) => void abilities.set(int(f, 7), { name: words.word(text(f, 1)), mode: modeOf(int(f, 14)), rank: int(f, 6) }),
