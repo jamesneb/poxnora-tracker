@@ -48,6 +48,7 @@ function Update-Sockets {
     if ($sockets.ContainsKey($ip)) { continue }
     try {
       $s = [Net.Sockets.Socket]::new([Net.Sockets.AddressFamily]::InterNetwork, [Net.Sockets.SocketType]::Raw, [Net.Sockets.ProtocolType]::IP)
+      $s.ReceiveBufferSize = 33554432
       $s.Bind([Net.IPEndPoint]::new([Net.IPAddress]::Parse($ip), 0))
       [void]$s.IOControl([Net.Sockets.IOControlCode]::ReceiveAll, $on, $answer)
       $sockets[$ip] = $s

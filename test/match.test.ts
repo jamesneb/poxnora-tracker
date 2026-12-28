@@ -104,6 +104,21 @@ test("an enemy's steps in stealth stay hidden until the match is over", () => {
   assert.equal(replay(live).units[0].steps, 3);
 });
 
+test("abilities keep the rank the server gave them, and lost abilities are recorded", () => {
+  const ranked = file.events.filter((e) => (e.k === "gain" || e.k === "use") && e.rank);
+  assert.ok(ranked.length > 100, `${ranked.length} ranked`);
+  assert.ok(file.events.some((e) => e.k === "lose" && e.abilities.includes("Shrine Mulligan")));
+});
+
+test("the ground and what lies on it come from the server: terrain at the start, globes where they drop until taken", () => {
+  const ground = file.events.filter((e) => e.k === "ground");
+  assert.ok(ground.length > 200 && ground.every((e) => e.flags >= 0), `${ground.length} squares`);
+  const globes = file.events.filter((e) => e.k === "place" && /Nora Globe/.test(e.name));
+  const taken = new Set(file.events.flatMap((e) => (e.k === "unplace" ? [e.effect] : [])));
+  assert.deepEqual([globes.length, globes.filter((g) => g.k === "place" && taken.has(g.effect)).length], [15, 14]);
+  assert.ok(globes.every((g) => g.k === "place" && g.row >= 0 && g.col >= 0));
+});
+
 test("words the game does not explain still read as words", () => {
   assert.equal(words.sentence("ability.ArcheryBale.activate", ["ImbaGosu"]), "Archery Bale: ImbaGosu");
   assert.ok(!file.events.some((e) => e.k === "log" && /[<>{}]|\.name\./.test(e.text)));

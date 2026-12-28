@@ -80,6 +80,15 @@ test("a match joined too late to know the players is not reported, and the next 
   assert.deepEqual(sides(play([{ at: 0, stream: "s", syn: false, seq: 1, data: Buffer.concat([actions(over(0, 1)), match]) }])), [players]);
 });
 
+test("a stretch the capture missed is marked on the first message after it", () => {
+  const first = actions(player("Them", 8, 0)), second = actions(player("Me", 5, 1)), third = actions(over(1, 0));
+  const framer = createFramer();
+  const at = (ms: number, seq: number, data: Buffer): Segment => ({ at: ms, stream: "s", syn: false, seq, data });
+  const seq2 = 1 + first.length, seq3 = seq2 + second.length;
+  const read = [at(0, 1, first), at(1000, seq3, third), at(7000, seq3 + third.length, first)].flatMap(framer);
+  assert.deepEqual(read.map((f) => Boolean(f.lost)), [false, true, false]);
+});
+
 test("rejoining a match keeps its start; a new pair of players starts a new one", () => {
   const start = actions(player("Them", 8, 0), player("Me", 5, 1));
   const at = (ms: number, seq: number, data: Buffer): Segment => ({ at: ms, stream: String(seq), syn: false, seq, data });

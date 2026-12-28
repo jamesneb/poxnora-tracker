@@ -4,7 +4,8 @@ import { all, int, readFields, text, type Fields } from "./protobuf.ts";
 
 type Stat = (typeof STATS)[number];
 export type Card = { name: string; code: string; owner: string; kind: (typeof KINDS)[number] | "spell" | "equipment"; stats: Partial<Record<Stat, number>> };
-export type Ability = { name: string; mode: (typeof MODES)[number] };
+/** `rank` is the number the game shows after the name, as in Evasive 2; 0 when it has none. */
+export type Ability = { name: string; mode: (typeof MODES)[number]; rank: number };
 export type Dock = { kind: (typeof RUNE_KINDS)[number]; name: string; cost: number; status: number };
 
 const ACTIVATED = 4, BASIC_ATTACK = 16, ANY_ATTACK = 64;
@@ -30,13 +31,13 @@ export function createCards(words: GameText) {
     unit: (f: Fields) => describe(f, UNIT_KINDS[int(f, 7)] ?? "relic", Object.fromEntries(statsIn(f, 8))),
     spell: (f: Fields) => describe(f, "spell"),
     equipment: (f: Fields) => describe(f, "equipment"),
-    ability: (f: Fields) => void abilities.set(int(f, 7), { name: words.word(text(f, 1)), mode: modeOf(int(f, 14)) }),
+    ability: (f: Fields) => void abilities.set(int(f, 7), { name: words.word(text(f, 1)), mode: modeOf(int(f, 14)), rank: int(f, 6) }),
     grant: (f: Fields): Ability[] =>
       nested(f, 2).flatMap((pair) => {
         instances.set(int(pair, 2), int(pair, 1));
         return abilities.get(int(pair, 1)) ?? [];
       }),
-    abilityOf: (instance: number): Ability => abilities.get(instances.get(instance) ?? -1) ?? { name: "Unknown ability", mode: "passive" },
+    abilityOf: (instance: number): Ability => abilities.get(instances.get(instance) ?? -1) ?? { name: "Unknown ability", mode: "passive", rank: 0 },
     card: (id: number) => cards.get(id),
     docked: (f: Fields) =>
       void dock.set(int(f, 1), { kind: RUNE_KINDS[int(f, 2)] ?? "champion", name: cards.get(int(f, 3))?.name ?? "Unknown rune", cost: int(f, 4), status: 0 }),
